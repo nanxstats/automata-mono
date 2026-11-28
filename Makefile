@@ -6,6 +6,7 @@ SHELL := /bin/bash
 
 FONTFORGE ?= fontforge
 TTFAUTOHINT ?= ttfautohint
+WOFF2_COMPRESS ?= woff2_compress
 UV ?= uv
 
 # Pinned upstream revisions. Existing checkouts must match; see `make sources`.
@@ -20,6 +21,7 @@ FIRA_REV := e9943d2d631a4558613d7a77c58ed1d3cb790992
 
 BUILD_DIR := build
 OUTPUT_DIR := fonts
+WEBFONTS_DIR := docs/assets/fonts
 
 # Keep in sync with STYLES and FIRA_WEIGHTS in scripts/config.py.
 STYLES := Thin ThinItalic Light LightItalic Regular Italic Medium MediumItalic Bold BoldItalic
@@ -49,7 +51,7 @@ FONTFORGE_NOISE := sed -E \
 	-e '/^ (for the Family string in|SubFamily string in) the( English \(US\))? language/d' \
 	-e '/^ ?(Mac|Windows) String: /d'
 
-.PHONY: all build check proof sources verify-sources deps clean
+.PHONY: all build check proof webfonts docs sources verify-sources deps clean
 
 all: check
 
@@ -62,6 +64,19 @@ check: build $(MANIFESTS)
 proof: build
 	$(UV) run --locked python scripts/proof.py --roboto-dir "$(ROBOTO_DIR)" \
 		--fonts-dir "$(OUTPUT_DIR)" --output-dir "$(BUILD_DIR)/proof"
+
+webfonts:
+	@command -v "$(WOFF2_COMPRESS)" >/dev/null || { echo "Install woff2: brew install woff2" >&2; exit 1; }
+	mkdir -p "$(WEBFONTS_DIR)"
+	tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	for style in $(STYLES); do \
+		cp "$(OUTPUT_DIR)/AutomataMono-$$style.ttf" "$$tmp/AutomataMono-$$style.ttf" && \
+		$(WOFF2_COMPRESS) "$$tmp/AutomataMono-$$style.ttf" && \
+		mv "$$tmp/AutomataMono-$$style.woff2" "$(WEBFONTS_DIR)/AutomataMono-$$style.woff2" || exit 1; \
+	done
+
+docs: webfonts
+	$(UV) run --locked zensical build --clean --strict
 
 deps:
 	@command -v "$(FONTFORGE)" >/dev/null || { echo "Install FontForge: brew install fontforge" >&2; exit 1; }

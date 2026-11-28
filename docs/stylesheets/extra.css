@@ -1,0 +1,244 @@
+/* Typography */
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Thin.woff2") format("woff2");
+    font-weight: 100;
+    font-style: normal;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-ThinItalic.woff2") format("woff2");
+    font-weight: 100;
+    font-style: italic;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-LightItalic.woff2") format("woff2");
+    font-weight: 300;
+    font-style: italic;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-MediumItalic.woff2") format("woff2");
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Automata Mono";
+    src: url("../assets/fonts/AutomataMono-BoldItalic.woff2") format("woff2");
+    font-weight: 700;
+    font-style: italic;
+}
+
+:root {
+    --md-text-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --md-code-font: "Automata Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Keep the root font size consistent across viewport widths. */
+html {
+    font-size: 125%;
+}
+
+body {
+    -webkit-font-smoothing: auto;
+}
+
+/* Header */
+
+.md-header__topic:first-child {
+    font-weight: 400;
+}
+
+.md-header__title {
+    letter-spacing: normal;
+}
+
+/* Navigation */
+
+.md-nav {
+    font-size: 0.85rem;
+}
+
+.md-nav__item--section>.md-nav__link {
+    font-weight: 600;
+}
+
+.md-nav--secondary .md-nav__title {
+    font-weight: 600;
+}
+
+.md-nav__item--nested .md-nav__icon::after {
+    height: 150%;
+}
+
+/* Content */
+
+.md-typeset {
+    font-size: 0.85rem;
+    letter-spacing: normal;
+}
+
+.md-path {
+    font-size: 0.85rem;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+    font-weight: 500;
+}
+
+h2 code,
+h3 code,
+h4 code {
+    font-weight: 400;
+}
+
+.md-typeset h1 {
+    font-size: 1.7rem;
+}
+
+.md-typeset .admonition,
+.md-typeset details {
+    font-size: 0.85rem;
+}
+
+.md-typeset code {
+    font-size: 0.82em;
+}
+
+.md-typeset pre code {
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1;
+}
+
+.md-typeset .no-calt,
+.md-typeset code.no-calt {
+    font-variant-ligatures: none;
+    font-feature-settings: "calt" 0;
+}
+
+.md-typeset table:not([class]) {
+    font-size: 0.8rem;
+}
+
+/* Live type specimens rendered in Automata Mono */
+
+.specimen {
+    font-family: var(--md-code-font);
+    background-color: var(--md-code-bg-color);
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 0.25rem;
+    padding: 0.9rem 1.15rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+}
+
+.specimen-glyphs {
+    font-size: 1.45rem;
+    line-height: 1.55;
+    font-variant-ligatures: none;
+    font-feature-settings: "calt" 0;
+}
+
+.specimen-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    align-items: baseline;
+}
+
+.specimen-italic {
+    font-style: italic;
+}
+
+.specimen-smcp {
+    font-feature-settings: "smcp" 1;
+}
+
+.specimen-ligatures {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1;
+}
+
+.specimen-waterfall {
+    display: grid;
+    gap: 0.45rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1;
+}
+
+.specimen-waterfall-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.specimen-label {
+    font-family: var(--md-text-font);
+    font-size: 0.72rem;
+    color: var(--md-default-fg-color--light);
+    user-select: none;
+}
+
+.specimen-w100 { font-weight: 100; }
+.specimen-w300 { font-weight: 300; }
+.specimen-w400 { font-weight: 400; }
+.specimen-w500 { font-weight: 500; }
+.specimen-w700 { font-weight: 700; }
