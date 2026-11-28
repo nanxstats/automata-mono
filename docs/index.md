@@ -20,13 +20,14 @@ brew install --cask nanxstats/tap/font-automata-mono
 ```
 
 Or install the `fonts/AutomataMono-*.ttf` files directly with your OS font
-manager and select **Automata Mono**. See [Installation](guide/installation.md)
-for editor settings and OpenType feature details.
+manager and select **Automata Mono**. See [Styles](guide/styles.md) for the
+full list of weights and [Ligatures](guide/ligatures.md) for editor settings
+and OpenType features.
 
 ## What is documented here
 
-- **[Guide](guide/installation.md)** — installation, the ten styles, Fira Code
-  ligature selection and adjustments, and font metadata invariants.
+- **[Guide](guide/styles.md)** — the ten styles, Fira Code ligature selection
+  and adjustments, and font metadata invariants.
 - **[Glyph customizations](customizations/index.md)** — design rationale,
   measurements, and affected composites for every redrawn glyph.
 - **[Development](development/building.md)** — build pipeline, pinned upstream

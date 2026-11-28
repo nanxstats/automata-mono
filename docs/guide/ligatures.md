@@ -15,6 +15,34 @@ using Ligaturizer spacer glyphs.
   <div class="specimen-ligatures specimen-no-calt">-&gt; =&gt; != === &lt;= &gt;= |&gt; &lt;| || :: ... /* */ &lt;!-- --&gt;</div>
 </div>
 
+## Enabling ligatures
+
+Programming ligatures live in the OpenType `calt` (Contextual Alternates)
+feature. Most editors and terminals enable `calt` when ligatures are turned on:
+
+=== "VS Code"
+
+    ```json
+    {
+      "editor.fontFamily": "'Automata Mono', monospace",
+      "editor.fontLigatures": true
+    }
+    ```
+
+=== "CSS"
+
+    ```css
+    code, pre {
+      font-family: "Automata Mono", monospace;
+      font-variant-ligatures: contextual;
+      font-feature-settings: "calt" 1;
+    }
+    ```
+
+Turn off `calt` (`"editor.fontLigatures": false` or
+`font-feature-settings: "calt" 0`) to show plain operators. With `calt`
+disabled, every character shapes identically to Roboto Mono.
+
 ## Exclusions
 
 Eleven Fira Code ligatures are deliberately excluded:
@@ -70,3 +98,16 @@ Roboto Mono's `smcp` feature there.
 The build rewrites the new `calt` lookups to use only the script and language
 systems already present in Roboto Mono's GSUB table, so small caps (`smcp`)
 continue working in every language.
+
+## Small caps
+
+Roboto Mono's `smcp` (Small Capitals) feature is preserved across every script
+and language system that Roboto Mono supports, including the redrawn small
+capitals `G` and `Q`:
+
+<div class="specimen specimen-glyphs">
+  <div class="specimen-pair">
+    <span>Regular: GQ aegiqr</span>
+    <span class="specimen-smcp">smcp: aegiqr</span>
+  </div>
+</div>

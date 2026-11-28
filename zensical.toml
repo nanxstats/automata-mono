@@ -13,7 +13,6 @@ Copyright &copy; 2026 Automata Mono authors
 nav = [
     { "Home" = "index.md" },
     { "Guide" = [
-        "guide/installation.md",
         "guide/styles.md",
         "guide/ligatures.md",
         "guide/metadata.md",
