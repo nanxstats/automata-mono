@@ -1,6 +1,6 @@
 # Glyph customizations
 
-Automata Mono applies 17 self-contained glyph customizations to upstream Roboto
+Automata Mono applies self-contained glyph customizations to upstream Roboto
 Mono. Each customization derives its geometry from the upstream outlines and
 per-style metrics (`Style`) rather than hard-coded coordinates, so a single
 rule covers all five weights and their matching italics (slanted to Roboto Mono

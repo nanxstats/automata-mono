@@ -2,9 +2,8 @@
 
 A coding font based on [Roboto Mono](https://github.com/googlefonts/RobotoMono),
 with [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added
-by [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and 17 glyph
-customizations across ten static styles (Thin to Bold, upright and italic).
-Everything else is Roboto Mono, unchanged.
+by [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations
+across 10 static styles.
 
 <div class="specimen specimen-ligatures">
 <div>for (int i = 0; i &lt;= j; i++) { a[i] = !ok ? fix(t, y) % 196 : 0; }</div>
@@ -24,21 +23,8 @@ manager and select **Automata Mono**. See [Styles](guide/styles.md) for the
 full list of weights and [Ligatures](guide/ligatures.md) for editor settings
 and OpenType features.
 
-## What is documented here
-
-- **[Guide](guide/styles.md)** — the ten styles, Fira Code ligature selection
-  and adjustments, and font metadata invariants.
-- **[Glyph customizations](customizations/index.md)** — design rationale,
-  measurements, and affected composites for every redrawn glyph.
-- **[Development](development/building.md)** — build pipeline, pinned upstream
-  revisions, automated validation, and authoring new glyph customizations.
-- **[API reference](reference/index.md)** — auto-generated documentation for the
-  Python build, finalization, validation, proof, and customization modules
-  under `scripts/`.
-
 ## License
 
 Automata Mono is licensed under the SIL Open Font License 1.1 (`LICENSE`).
 Redistributions must retain `fonts/OFL-Roboto-Mono.txt` and
 `fonts/OFL-Fira-Code.txt`.
-

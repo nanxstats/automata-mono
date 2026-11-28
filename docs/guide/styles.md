@@ -1,6 +1,6 @@
 # Styles
 
-Automata Mono ships ten static TrueType styles spanning Thin (100) through Bold
+Automata Mono ships 10 static TrueType styles spanning Thin (100) through Bold
 (700) with matching italics, following Roboto Mono's exact naming scheme (the
 regular italic is named `Italic`).
 
