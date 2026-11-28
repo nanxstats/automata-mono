@@ -62,8 +62,11 @@
   baseline into an upright cut at upstream's reach, moved along the stem
   by their overshoot (ŧ, ĳ, and dotless j follow), a period 15% larger,
   grown from the baseline (: and ; follow with their upper dots' tops
-  kept; … and ‥ keep upstream's), and dots of ! ? ¡ ¿ 0.9 as wide as the
-  period, their strokes cut back to keep upstream's gap (‼ follows).
+  kept; … and ‥ keep upstream's), dots of ! ? ¡ ¿ 0.9 as wide as the
+  period, their strokes cut back to keep upstream's gap (‼ follows), and
+  an e whose edges are c's lower ones, stretched from the bowl's bottom to
+  a flat cut as wide as c's, at 0.8 of its height, with its outer corner
+  at upstream's reach (ę follows; æ, œ, and ə keep upstream's).
 
 ## Ligatures
 
