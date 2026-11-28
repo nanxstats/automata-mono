@@ -10,6 +10,7 @@ from .base import Customization, CustomizationError, Style, apply_customizations
 from .brackets import LongerBrackets
 from .comma import StraightComma
 from .currency_bars import FullCurrencyBars
+from .e_terminal import FlatTerminalE
 from .flat_hooks import FlatHooks
 from .g_spur import SpurG
 from .one_foot import FootedOne
@@ -41,6 +42,7 @@ CUSTOMIZATIONS = (
     FootedOne(),
     OpenSixNine(),
     FlatHooks(),
+    FlatTerminalE(),
 )
 
 __all__ = [

@@ -38,6 +38,7 @@ Or install the `fonts/AutomataMono-*.ttf` files using your OS font manager.
 | `f` `g` `j` `t` | Hooks curl on past the ascender, baseline, or descender into a cut square to the stroke | Hooks run flat along the line into an upright cut, as in JetBrains Mono, Geist Mono, and DM Mono |
 | `.` `:` `;` | Small dots for their stems | Dots 15% larger, as wide as JetBrains Mono's and Google Sans Code's in Regular |
 | `!` `?` `¡` `¿` | Dots 0.79 to 0.84 as wide as the period (0.97 in Thin) | Dots 0.9 as wide as the larger period, as in JetBrains Mono and Source Code Pro, at Roboto's gap from the stroke |
+| `e` | Stroke stops while it still leans, cut square to the stroke, unlike the flat cuts of `c` and `s` | Stroke turns upright into a flat cut as wide as `c`'s, a little lower, as in JetBrains Mono, Geist Mono, and DM Mono |
 
 Details:
 
@@ -283,6 +284,34 @@ Details:
   … and ‥ keep Roboto's dots: those fonts draw them smaller than their
   periods, and larger ones would nearly touch. The dot of 0 is still
   Roboto's period, scaled down.
+- **e.** Roboto's `c` and `s` turn their strokes upright and cut them flat.
+  `e` stops its stroke while it still leans 43 (Bold) to 55 (Thin) degrees
+  and cuts it square to the stroke, so its terminal reads sheared next to
+  theirs. JetBrains Mono, Geist Mono, and DM Mono draw `e`'s terminal like
+  their `c`'s, a little lower. `e` now does too:
+  - **Height.** The cut sits at 0.8 of the height of `c`'s lower cut: 262
+    units in Thin, 273 in Regular, and 296 in Bold. JetBrains Mono's sits
+    at 0.75 to 0.78 of its `c`'s, Geist Mono's at 0.82 to 0.83, and DM
+    Mono's at 0.94 to 0.98. Upstream, the terminal's top rises with weight,
+    from 182 units in Thin to 327 in Bold. So the opening below the bar
+    stays at Roboto's in Regular (211 units, now 215), narrows in Thin (395
+    to 315) and Light (303 to 265), and widens in Medium (161 to 181) and
+    Bold (124 to 155).
+  - **Width.** The cut is as wide as `c`'s, as in those fonts: 54 units in
+    Thin, 175 in Regular, and 262 in Bold. That is 1.06 (Thin Italic) to
+    1.28 (Bold) times as wide as Roboto's square cut, as `c`'s terminal is
+    wider than its stroke at the bottom.
+  - **Reach.** The outer corner sits where Roboto's terminal reaches
+    furthest, 11 (Italic) to 33 (Thin) units short of the end of the bar,
+    so the spacing is unchanged.
+  - **Curves.** From the bottom of the bowl, each edge is `c`'s matching
+    edge, stretched to end at the new cut, so the terminal curves up as
+    `c`'s does. The bar, the eye, and the rest of the bowl are unchanged.
+
+  ę follows. Where its ogonek joins the bowl, the bowl's edge now passes up
+  to 13 units (Thin Italic) higher, and the end of the ogonek's edge moves
+  with it. Accented and Cyrillic forms (è é ê ë ē ĕ ė ě ẹ ẻ ẽ ế ề ể ễ ệ, е ѐ
+  ё ӗ) follow. æ, œ, and ə keep Roboto's design.
 
 Italics get the same changes, slanted to Roboto Mono Italic's 10-degree angle.
 
