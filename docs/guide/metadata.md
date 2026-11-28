@@ -37,8 +37,8 @@ Every compiled font is verified against these invariants by
   tables. Synthesized `GPOS` and `GDEF` tables written by FontForge are checked
   for unexpected content and removed so HarfBuzz continues deriving mark
   classes from Unicode.
-- **Advance width and side bearings.** Every glyph—including FontForge's empty
-  `.null` glyph—has the exact cell advance, every non-empty glyph's left side
+- **Advance width and side bearings.** Every glyph (including FontForge's empty
+  `.null` glyph) has the exact cell advance, every non-empty glyph's left side
   bearing equals its outline's `xMin`, and no outline exceeds `OS/2.usWinAscent`
   or `OS/2.usWinDescent`.
 - **Licensing.** Upstream copyright and OFL notices (`OFL-Roboto-Mono.txt` and

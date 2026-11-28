@@ -3,8 +3,7 @@
 Automata Mono is a coding font based on
 [Roboto Mono](https://github.com/googlefonts/RobotoMono), with
 [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added by
-[Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and 17 glyph
-customizations. Everything else is Roboto Mono, unchanged.
+[Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations.
 
 The family ships 10 static TrueType styles from Thin to Bold with matching
 italics, marked fixed-pitch and hinted with
@@ -54,7 +53,7 @@ brew install fontforge ttfautohint
 make
 ```
 
-- `make` builds and validates all ten styles.
+- `make` builds and validates all 10 styles.
 - `make build` writes the compiled fonts and OFL notices to `fonts/`.
 - `make check` validates tables, metadata, outlines, and HarfBuzz/CoreText shaping.
 - `make proof` renders before/after comparison sheets to `build/proof/`.

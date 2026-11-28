@@ -2,7 +2,7 @@
 
 ## Project
 
-- Automata Mono is Roboto Mono (static TTFs, 2048 UPM, ten styles) with Fira
+- Automata Mono is Roboto Mono (static TTFs, 2048 UPM, 10 styles) with Fira
   Code ligatures via Ligaturizer and a set of glyph customizations.
 - Outputs: `fonts/AutomataMono-<Style>.ttf` and the upstream OFL notices.
   Style names follow upstream; the regular italic is `Italic`.

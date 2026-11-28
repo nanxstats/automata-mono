@@ -48,12 +48,12 @@ uv run --locked python scripts/validate.py --style Regular
 with HarfBuzz and rasterizing it with FreeType into PNG comparison sheets under
 `build/proof/`:
 
-- **`glyphs.png`** — all redrawn glyphs and key composites in every style at
+- **`glyphs.png`** - all redrawn glyphs and key composites in every style at
   72 px, with Roboto Mono above Automata Mono.
-- **`small-sizes.png`** — code samples in Regular and Bold at 11, 12, 13, 14,
+- **`small-sizes.png`** - code samples in Regular and Bold at 11, 12, 13, 14,
   and 16 px, both unhinted (as on macOS) and hinted (as on Windows and Linux),
   magnified 3x with nearest-neighbor scaling.
-- **`ligatures.png`** — retained and excluded ligature sequences in every style
+- **`ligatures.png`** - retained and excluded ligature sequences in every style
   at 40 px, with `calt` on and off.
 
 Always inspect the proof sheets after changing any glyph customization.

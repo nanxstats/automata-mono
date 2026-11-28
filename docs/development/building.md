@@ -19,7 +19,7 @@ Building the documentation site webfonts additionally uses `woff2_compress`
 
 | Target | Action |
 | --- | --- |
-| `make` | Build and validate all ten styles (default goal: `check`) |
+| `make` | Build and validate all styles (default goal: `check`) |
 | `make build` | Write the compiled TTFs and OFL notices to `fonts/` |
 | `make check` | Validate every style with [`scripts/validate.py`](validation.md) |
 | `make proof` | Render comparison proof sheets to `build/proof/` |
@@ -30,7 +30,7 @@ Building the documentation site webfonts additionally uses `woff2_compress`
 
 ## Pipeline
 
-Each of the ten styles passes through three build stages:
+Each of the 10 styles passes through three build stages:
 
 ```mermaid
 flowchart LR

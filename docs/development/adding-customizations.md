@@ -52,12 +52,12 @@ final hinted TTF.
 
 Two helper modules cover most outline operations:
 
-- **[`customizations.outline`](../reference/customizations.md#customizations.outline)** —
+- **[`customizations.outline`](../reference/customizations.md#customizations.outline)** -
   FontForge helpers for reading single contours (`single_contour`), rebuilding
   closed contours while asserting contour direction (`contour`), mapping and
   rounding points while keeping TrueType-implied midpoints intact (`mapped`,
   `implied`), and replacing a glyph's foreground layer (`replace_contours`).
-- **[`customizations.geometry`](../reference/customizations.md#customizations.geometry)** —
+- **[`customizations.geometry`](../reference/customizations.md#customizations.geometry)** -
   Pure-Python plane geometry on `(x, y)` tuples: infinite lines, offsets,
   distances, line-line and line-quadratic intersections (`Line`), linear and
   quadratic Bézier evaluation (`lerp`, `quadratic`), turn angles (`turn`,
