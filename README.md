@@ -6,13 +6,9 @@ Automata Mono is a coding font based on
 [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and 17 glyph
 customizations. Everything else is Roboto Mono, unchanged.
 
-The family ships ten static TrueType styles from Thin to Bold (100–700) with
-matching italics, marked fixed-pitch and hinted with
+The family ships 10 static TrueType styles from Thin to Bold with matching
+italics, marked fixed-pitch and hinted with
 [ttfautohint](https://freetype.org/ttfautohint/).
-
-Full documentation—glyph specifications, ligature details, build pipeline,
-validation checks, and Python API reference—is available at
-[nanx.me/automata-mono](https://nanx.me/automata-mono/).
 
 ## Install
 
@@ -60,11 +56,9 @@ make
 
 - `make` builds and validates all ten styles.
 - `make build` writes the compiled fonts and OFL notices to `fonts/`.
-- `make check` validates tables, metadata, outlines, and HarfBuzz/CoreText
-  shaping.
+- `make check` validates tables, metadata, outlines, and HarfBuzz/CoreText shaping.
 - `make proof` renders before/after comparison sheets to `build/proof/`.
-- `make docs` generates WOFF2 webfonts and builds the documentation site to
-  `site/`.
+- `make docs` generates WOFF2 webfonts and builds the documentation site to `site/`.
 
 See [Building](https://nanx.me/automata-mono/development/building/) and
 [Adding a glyph customization](https://nanx.me/automata-mono/development/adding-customizations/)
