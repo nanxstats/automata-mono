@@ -1,0 +1,22 @@
+# API reference
+
+The build and verification scripts live under `scripts/` and run in two Python
+environments:
+
+- **FontForge Python** (`fontforge -lang=py -script`) runs `build_font`,
+  `fira_ligatures`, and `customizations.*`.
+- **uv Python** (`uv run --locked python`) runs `finalize`, `validate`, and
+  `proof`.
+- **`config`** is shared by both and uses the standard library only.
+
+| Module | Runtime | Purpose |
+| --- | --- | --- |
+| [`config`](config.md) | Shared (stdlib) | Family metadata, style names, upstream/Fira paths, ligature spec loading |
+| [`build_font`](build_font.md) | FontForge | Per-style FontForge driver applying glyph customizations and ligatures |
+| [`fira_ligatures`](fira_ligatures.md) | FontForge | Ligaturizer integration, script/language remapping, italic slanting, `\|\|` fitting |
+| [`finalize`](finalize.md) | uv | fontTools post-processing: layout cleanup, `.null` width, side bearings, metadata |
+| [`validate`](validate.md) | uv | Table, metadata, outline, and HarfBuzz/CoreText shaping verification |
+| [`proof`](proof.md) | uv | Before/after PNG proof sheet renderer (HarfBuzz + FreeType) |
+| [`customizations`](customizations.md) | FontForge | `Customization` contract, `Style` metrics, enforcement driver, outline and geometry helpers |
+| [`customizations.*`](glyph_modules.md) | FontForge | Individual glyph customization subclasses in pipeline order |
+

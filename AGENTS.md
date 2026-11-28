@@ -13,7 +13,12 @@
 
 - `make` builds and validates; `make check` must pass after any change to
   the build. `make proof` renders before/after sheets to `build/proof/`;
-  look at them after changing glyph designs.
+  look at them after changing glyph designs. `make docs` compresses
+  webfonts into `docs/assets/fonts/` with `woff2_compress` and builds the
+  Zensical documentation site into `site/` in strict mode.
+- Update the Zensical docs under `docs/` (`docs/customizations/` and
+  `docs/reference/glyph_modules.md`) when adding or changing glyph
+  customizations, keeping `README.md` concise.
 - After any Python change, run `uv run --locked ruff format` and
   `uv run --locked ruff check`; both must be clean.
 - `scripts/build_font.py` runs in FontForge's Python (`fontforge -script`):

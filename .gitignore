@@ -9,6 +9,10 @@ wheels/
 # Virtual environment
 .venv/
 
+# Zensical site and generated webfonts
+/site/
+/docs/assets/fonts/
+
 # Upstream checkouts fetched by make sources
 /RobotoMono/
 /Ligaturizer/
