@@ -55,12 +55,17 @@ class FlatHooks(Customization):
         "uni01F0",  # ǰ
     )
 
-    # Of the em. Upstream, the hooks overshoot their line by 10 to 46 units.
+    # Of the em. Upstream, the hooks overshoot their line by 10 to 46 units,
+    # and r's arm the top of its stem by 20 to 22.
     MAX_OVERSHOOT = 0.03
     # Run over rise of the stem edges the hooks leave, in upright
     # coordinates. Italic stems lean about 0.01 less than the italic angle,
     # and the short edges above f's bar and below g's crotch up to 0.045.
     STEM = 0.05
+    # The same, for the edge of r's stem above the notch its arm leaves
+    # from. Upright, r's stem narrows toward its top: that edge leans up
+    # to 0.083 (Bold).
+    NOTCH = 0.1
 
     def redraw(self, font, style):
         lines = {
@@ -69,20 +74,24 @@ class FlatHooks(Customization):
             "descender": style.descender,
         }
         for name, (line, right) in self.HOOKS.items():
-            self._flatten(font[name], style, lines[line], line == "ascender", right)
+            self.flatten(font[name], style, lines[line], line == "ascender", right)
 
-    def _flatten(self, glyph, style, line, top, right):
+    @classmethod
+    def flatten(cls, glyph, style, line, top, right):
         """Run the hook flat along `line` into an upright cut.
 
         Upstream, the hook leaves the stem, curves until it runs level just
         past `line`, and curls on into a cut square to the stroke. Both
         edges are cut where they run level, and the curves up to there move
         along the stem so that the outer edge lies on `line`. From there,
-        both edges run straight to an upright cut where upstream's hook
-        reaches furthest. The stroke keeps its thickness where it runs level.
+        both edges run straight to an upright cut where the hook reaches
+        furthest. The stroke keeps its thickness where it runs level.
 
         Built for t, in upright coordinates: the hook hangs below the stem
-        and runs right. f is built upside down, and g and j mirrored.
+        and runs right. f is built upside down, and g and j mirrored. SlabR
+        runs r's arm flat like f's hook; upstream, r's outer edge leaves
+        the stem in a notch below the top of the stem and its arm ends in
+        a sheared cut.
         """
         name = glyph.glyphname
         if glyph.references:
@@ -138,9 +147,15 @@ class FlatHooks(Customization):
         end = walk(bottom - step, step, lambda i: straight(i, step))
         corner = (end + step) % count
         stop = walk(corner, step, lambda i: straight(i, step))
-        for junction, direction in ((start, -step), (stop, step)):
+        # Past the junctions, the stem runs on away from the hook, except
+        # in a notch: past `start`, r's stem rises on to its top.
+        notch = xy(start - step)[1] < xy(start)[1]
+        for junction, direction, lean in (
+            (start, -step, cls.NOTCH if notch else cls.STEM),
+            (stop, step, cls.STEM),
+        ):
             (u0, v0), (u1, v1) = xy(junction), xy(junction + direction)
-            if not (v1 > v0 and abs(u1 - u0) <= self.STEM * (v1 - v0)):
+            if not (v1 != v0 and abs(u1 - u0) <= lean * abs(v1 - v0)):
                 raise ValueError(f"Expected the hook of {name} to leave a stem")
 
         outer = _cut(frame, run(start, end, step), toward_stem=False, name=name)
@@ -149,8 +164,8 @@ class FlatHooks(Customization):
         thickness = round(inner.point[1] - outer.point[1])
         reach = max(xy(end)[0], xy(corner)[0])
         if not (
-            0 <= overshoot <= self.MAX_OVERSHOOT * style.em
-            and xy(start)[1] + overshoot < xy(start - step)[1]
+            0 <= overshoot <= cls.MAX_OVERSHOOT * style.em
+            and (notch or xy(start)[1] + overshoot < xy(start - step)[1])
             and xy(stop)[1] + overshoot < xy(stop + step)[1]
             and thickness > 0
             and max(outer.point[0], inner.point[0]) < reach
