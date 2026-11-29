@@ -10,7 +10,7 @@ across 10 static styles.
 <div>return Get($arg, Q, 0xC6) -&gt; value !== null || fallback &gt;= 1;</div>
 </div>
 
-## Quick install
+## Installation
 
 Install with Homebrew on macOS:
 
