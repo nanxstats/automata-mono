@@ -49,7 +49,12 @@
   keep the upstream comma), i/j dots 15% larger at a 0.11 em gap and 0.009
   em left of the stem center, straight-tail y, t stem at 0.86 of the way
   from x-height to cap height, bracket arms 0.30 of the cell past the stem,
-  a straight a stem cut flat at the baseline (ą follows), a % slash from
+  a straight a stem cut flat at the baseline (ą follows), an @ of d's bowl
+  on a straight stem at the weight of m's stems, the bowl 0.78 of the
+  x-height tall and half its counter's width from the ring, which is O's
+  top half and lower left quarter, straight beside the bowl, keeps
+  upstream's width and top, hangs as far below the baseline as above the
+  x-height, and runs flat into an upright cut under the stem, a % slash from
   the baseline to the cap height across the rings, cut flat, an r with
   i's flag and foot, its stem 0.10 of the cell left of i's, and its arm
   running flat along the stem's top into an upright cut aligned with f's

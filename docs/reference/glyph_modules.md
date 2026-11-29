@@ -15,6 +15,8 @@ registered in `CUSTOMIZATIONS`.
 
 ::: customizations.a_tail
 
+::: customizations.at_bowl
+
 ::: customizations.percent
 
 ::: customizations.r_serifs

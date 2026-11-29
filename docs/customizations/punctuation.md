@@ -147,3 +147,68 @@ of `¢`:
   of their stems. Roboto's `¢` ends are as wide as the stroke of `c`, which
   would clog the counter, so `¢` takes `$`'s bar width: 149 units instead of
   185 in Regular, and 160 instead of 200 in Bold.
+
+---
+
+## At sign { #upright-at }
+
+**Module:** [`customizations.at_bowl`](../reference/glyph_modules.md#customizations.at_bowl)
+(`UprightAt`) · **Redraws:** `at`
+
+<div class="specimen specimen-glyphs">
+  <div class="specimen-pair">
+    <span>a @ d O  name@mail.com @Override</span>
+    <span class="specimen-italic">a @ d O  name@mail.com @Override</span>
+  </div>
+</div>
+
+Roboto draws `@` around a single-story `a` of its own, slanted even in upright
+styles, whose tail curls out into a ring that sits on the baseline. Next to
+Automata Mono's upright `a`, it reads as a different letter in email addresses
+and decorators. JetBrains Mono, DM Mono, Google Sans Code, and Source Code Pro
+stand an upright bowl on a straight stem that ends like their `a`'s and rises
+into the ring as its right side. Their rings hang below the baseline, so the
+bowl lines up with the lowercase around it. Automata Mono's `@` now does the
+same:
+
+- **Placement.** The ring keeps Roboto's width and top, at about the cap
+  height, and hangs as far below the baseline as it rises above the x-height:
+  376 units in Regular, 0.35 of the x-height, as JetBrains Mono's does (0.33).
+  So it is centered on the lowercase. In italics, it moves right by half its
+  drop times the slant (33 units in Italic), so the slanted glyph stays
+  centered where Roboto's was. It then reaches up to 39 units past the cell on
+  the right and 18 on the left, within the overhangs of Roboto's own italics:
+  `f`, `T`, and `W` reach 36 to 113 units past the right, and `m` 32 past the
+  left in Bold Italic.
+- **Bowl.** `d`'s bowl, round where its top and bottom meet the stem, which
+  stands on a flat foot like `a`'s and `d`'s. JetBrains Mono, DM Mono, and
+  Google Sans Code draw their `a`s with flat-topped bowls, as Roboto does, but
+  round the bowls of their `@`s. The bowl is 0.78 of the x-height tall, as
+  JetBrains Mono's is in every weight (Google Sans Code's 0.73, DM Mono's
+  0.69, and IBM Plex Mono's 0.66), and centered on the lowercase. That leaves
+  0.31 of the x-height above and below it in Regular and 0.25 in Bold, against
+  JetBrains Mono's 0.29 to 0.31 and 0.26. `d`'s bowl is fitted to it at 0.75
+  of its height and 0.72 (Bold Italic) to 0.90 (Thin) of its width.
+- **Weight.** `@` crosses the cell three times, as `m` does, so the stem and
+  the ring's sides are as thick as `m`'s stems: 176 units in Regular, 0.95 of
+  `d`'s stem, and 0.90 of it in Bold. JetBrains Mono's `@` is within 4% of its
+  `m`'s stems from Thin to Bold, and IBM Plex Mono's and Google Sans Code's
+  are 0.84 to 0.99 of theirs. `d`'s and `O`'s other strokes thin by the same
+  fraction. Roboto's ring is 0.66 of the stem in Regular, and its hyphen 0.82,
+  lighter than the letters around `@`.
+- **Ring.** Above the bowl, the ring is `O`'s top half, one curve over the top
+  inside and out, 0.44 to 0.47 of the x-height tall. Its sides run straight
+  beside the bowl, from its bottom to its top, as JetBrains Mono's do. Below,
+  it is `O`'s lower left quarter, which runs flat into an upright cut under
+  the stem's inner edge, as in IBM Plex Mono. JetBrains Mono and DM Mono also
+  cut theirs upright, JetBrains Mono's 0.08 of the cell short of the stem's
+  inner edge and DM Mono's just past it. Roboto's ring curls up off the
+  baseline into a cut square to the stroke.
+- **Spacing.** The gap between the ring's side and the bowl is half the
+  counter's width: 1.07 strokes in Regular and 0.50 in Bold. The reference
+  fonts' gaps are 0.36 (DM Mono) to 0.72 (JetBrains Mono) of their counters.
+  The counter is 0.31 of the cell wide in Regular and 0.21 in Bold, against
+  their 0.27 to 0.35 and 0.19 to 0.25.
+
+Italics build the same design from their own `d`, `O`, and `m` and slant it,
+so the stem stands at the italic angle.
