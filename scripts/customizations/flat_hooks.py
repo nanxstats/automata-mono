@@ -89,9 +89,9 @@ class FlatHooks(Customization):
 
         Built for t, in upright coordinates: the hook hangs below the stem
         and runs right. f is built upside down, and g and j mirrored. SlabR
-        runs r's arm flat like f's hook, though its outer edge leaves the
-        stem in a notch, below the top of the stem, and it ends in a
-        sheared cut.
+        runs r's arm flat like f's hook; upstream, r's outer edge leaves
+        the stem in a notch below the top of the stem and its arm ends in
+        a sheared cut.
         """
         name = glyph.glyphname
         if glyph.references:

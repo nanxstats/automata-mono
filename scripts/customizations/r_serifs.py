@@ -59,9 +59,10 @@ class SlabR(Customization):
         serifs = self._serifs(font["i"], style)
         hook = self._reach(font["f"], style)
         shift = self._redraw_r(font["r"], style, serifs, hook, font["space"].width)
-        # Upstream, the arm droops past the top of the shoulder into a
-        # sheared cut. IBM Plex Mono, DM Mono, and Geist Mono run it level
-        # along the top of the stem into an upright cut, as f's hook does.
+        # Upstream, the arm curves slightly downward past the top of the
+        # shoulder into a sheared cut. IBM Plex Mono, DM Mono, and Geist Mono
+        # run it flat along the top of the stem into an upright cut, as f's
+        # hook does.
         FlatHooks.flatten(font["r"], style, serifs.top, top=True, right=True)
         for name in self.inherits:
             # The accents keep their place relative to the stem. Upstream's

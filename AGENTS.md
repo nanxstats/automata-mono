@@ -52,7 +52,7 @@
   a straight a stem cut flat at the baseline (ą follows), a % slash from
   the baseline to the cap height across the rings, cut flat, an r with
   i's flag and foot, its stem 0.10 of the cell left of i's, and its arm
-  running flat along the stem's top into an upright cut level with f's
+  running flat along the stem's top into an upright cut aligned with f's
   hook, by the flat hooks' rule (ŕ ř ŗ accents move with the stem), $ and ¢
   bars through the glyph at $'s width, and a G stem cut flat at the
   baseline with a spur, joined to the bowl like d's at heights scaled by
