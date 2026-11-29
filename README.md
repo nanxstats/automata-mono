@@ -4,10 +4,7 @@ Automata Mono is a coding font based on
 [Roboto Mono](https://github.com/googlefonts/RobotoMono), with
 [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added by
 [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations.
-
-The family ships 10 static TrueType styles from Thin to Bold with matching
-italics, marked fixed-pitch and hinted with
-[ttfautohint](https://freetype.org/ttfautohint/).
+Ships 10 static TrueType styles from Thin to Bold with matching italics.
 
 ## Install
 
@@ -27,29 +24,18 @@ operators with exact Roboto Mono shaping.
 
 ## Highlights
 
-- **Redrawn glyphs:** straight-tail `,` `;` and `y`, larger evenly spaced `i`
-  `j` dots, taller `t`, longer `[` `]`, straight-stem `a`, full-height `%`,
-  slab-serif `r`, full-through `$` `¢`, spurred `G`, flat-tail `Q`, dotted `0`,
-  footed `1`, open `6` `9`, flat hooks on `f` `g` `j` `t`, larger `.` `:` `;`
-  `!` `?` `¡` `¿` dots, and flat-cut `e`. See
-  [Glyph customizations](https://nanx.me/automata-mono/customizations/).
-- **Programming ligatures:** 126 Fira Code (v3.1) ligatures in `calt` with
-  operator stroke weights matched to Roboto Mono, italic slanting about the
-  math axis, `||` fitted to Roboto's `|`, and `smcp` preserved across scripts.
-  See [Ligatures](https://nanx.me/automata-mono/guide/ligatures/).
-- **Upstream parity:** vertical metrics, line spacing, character coverage, and
-  OpenType table structure stay identical to Roboto Mono. See
-  [Metadata and release invariants](https://nanx.me/automata-mono/guide/metadata/).
+- **Redrawn glyphs:** See [Glyph customizations](https://nanx.me/automata-mono/customizations/).
+- **Programming ligatures:** See [Ligatures](https://nanx.me/automata-mono/guide/ligatures/).
+- **Upstream parity:** See [Metadata and release invariants](https://nanx.me/automata-mono/guide/metadata/).
 
 ## Building
 
-Building the fonts requires Git, Make, [FontForge](https://fontforge.org/) with
-Python, [ttfautohint](https://freetype.org/ttfautohint/), and
-[uv](https://docs.astral.sh/uv/) (plus `woff2_compress` for building
+Building the fonts requires Git, Make, FontForge with Python, ttfautohint,
+and [uv](https://docs.astral.sh/uv/) (plus `woff2_compress` for building
 documentation webfonts). On macOS:
 
 ```sh
-brew install fontforge ttfautohint
+brew install fontforge ttfautohint woff2
 make
 ```
 
