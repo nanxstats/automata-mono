@@ -1,10 +1,13 @@
-"""r: a flag at the x-height and a foot bar, drawn like Roboto's own i."""
+"""r: a flag at the x-height and a foot bar, drawn like Roboto's own i, and an
+arm that runs flat into an upright cut, like f's hook.
+"""
 
 from dataclasses import dataclass
 
 import fontforge
 
 from .base import Customization
+from .flat_hooks import FlatHooks
 from .geometry import Line, rounded
 from .outline import contour, replace_contours, single_contour
 
@@ -24,6 +27,7 @@ class SlabR(Customization):
     name = "slab-r"
     summary = (
         "r: flag at the x-height and foot bar on the baseline, drawn like i's, "
+        "and an arm that runs flat into an upright cut, "
         "as in IBM Plex Mono, DM Mono, and Geist Mono"
     )
     redraws = ("r",)
@@ -55,6 +59,10 @@ class SlabR(Customization):
         serifs = self._serifs(font["i"], style)
         hook = self._reach(font["f"], style)
         shift = self._redraw_r(font["r"], style, serifs, hook, font["space"].width)
+        # Upstream, the arm droops past the top of the shoulder into a
+        # sheared cut. IBM Plex Mono, DM Mono, and Geist Mono run it level
+        # along the top of the stem into an upright cut, as f's hook does.
+        FlatHooks.flatten(font["r"], style, serifs.top, top=True, right=True)
         for name in self.inherits:
             # The accents keep their place relative to the stem. Upstream's
             # sit where IBM Plex Mono, DM Mono, and Geist Mono put theirs.

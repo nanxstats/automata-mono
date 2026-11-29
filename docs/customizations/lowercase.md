@@ -98,9 +98,10 @@ Mono (`f`, `j`, `t`), and DM Mono (`j`, `t`):
   to where it runs level, and the stroke keeps its thickness there: 157 units
   in Regular, 151 for `g`.
 - **Cut.** Each hook ends where upstream's reaches furthest, so the spacing is
-  unchanged and `r`'s arm still ends level with `f`'s hook. Those fonts end
-  `f`'s and `t`'s hooks level with their crossbars, within 0.02 of the cell;
-  Roboto's reach 78 and 41 units past them in Regular.
+  unchanged and `r`'s arm, which [`slab-r`](#slab-r) runs flat by the same
+  rule, still ends level with `f`'s hook. Those fonts end `f`'s and `t`'s hooks
+  level with their crossbars, within 0.02 of the cell; Roboto's reach 78 and 41
+  units past them in Regular.
 
 `ŧ`, `ť`, `ţ`, `ț`, `ğ`, `ĝ`, `ģ`, `ġ`, `ĳ`, `ȷ`, `ĵ`, `ǰ`, and Cyrillic `ј`
 follow.
@@ -173,6 +174,16 @@ from those three fonts:
   shoulder narrows to 0.85 to 0.89 of its width to make room for the stem. The
   tightest gap after `r` is 145 units in Regular (`r%`, `rw`) and 105 in Bold
   (`rw`), against 85 for Roboto's own `ww` in Regular.
+- **Terminal.** Roboto's arm droops past the top of the shoulder into a cut
+  that leans 6.7 (Thin) to 8.4 (Bold) degrees from upright, and 3.6 to 5.2
+  from the slant in italics, so it reads sheared next to `f`'s hook, which now
+  ends in an upright cut. IBM Plex Mono, DM Mono, and Geist Mono run the arm
+  level into an upright cut. The arm now does too, by the rule of
+  [`flat-hooks`](#flat-hooks): the shoulder moves down the stem by its
+  overshoot, 20 to 22 units, so the arm runs level with the top of the stem
+  and flag, as in IBM Plex Mono and Geist Mono. It keeps its thickness where it
+  runs level (184 units in Regular) and ends in an upright cut level with
+  `f`'s.
 
 `ŕ`, `ř`, and `ŗ` follow, and their accents move with the stem. Relative to the
 stem, Roboto already places the acute and caron where those fonts do, and the
