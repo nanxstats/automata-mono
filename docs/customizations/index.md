@@ -7,8 +7,8 @@ rule covers all five weights and their matching italics (slanted to Roboto Mono
 Italic's 10-degree angle).
 
 <div class="specimen specimen-glyphs">
-  <div>ij; aą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
-  <div class="specimen-italic">ij; aą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
+  <div>ij; a@ą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
+  <div class="specimen-italic">ij; a@ą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
 </div>
 
 ## Summary of changes
@@ -33,6 +33,7 @@ Italic's 10-degree angle).
 | `[` `]` | Arms extend 0.18 of the cell past the stem in Regular, shrinking to 0.14 in Bold | Arms extend 0.30 of the cell in every weight | [`longer-brackets`](punctuation.md#longer-brackets) |
 | `%` | Short slash across the middle of the glyph, ends cut square to the stroke | Slash runs from the baseline to the cap height across the rings, cut flat like `/`, as in JetBrains Mono | [`full-percent-slash`](punctuation.md#full-percent-slash) |
 | `$` `¢` | Bar ends stick out above and below the outline | Bar runs through the glyph from top to bottom, as in JetBrains Mono, IBM Plex Mono, and DM Mono | [`full-currency-bars`](punctuation.md#full-currency-bars) |
+| `@` | Single-story `a` of its own, slanted even in upright styles, its tail curling out into a ring that sits on the baseline | Upright bowl on a straight stem at the weight of `m`'s stems, arching over into a ring drawn from `O` that hangs below the baseline, centered on the lowercase, as in JetBrains Mono, DM Mono, and Google Sans Code | [`upright-at`](punctuation.md#upright-at) |
 
 ## Application order
 

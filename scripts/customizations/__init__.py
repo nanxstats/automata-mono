@@ -6,6 +6,7 @@ These modules run inside FontForge's Python.
 """
 
 from .a_tail import StraightTailA
+from .at_bowl import UprightAt
 from .base import Customization, CustomizationError, Style, apply_customizations
 from .brackets import LongerBrackets
 from .comma import StraightComma
@@ -31,6 +32,7 @@ CUSTOMIZATIONS = (
     TallerT(),
     LongerBrackets(),
     StraightTailA(),
+    UprightAt(),
     FullPercentSlash(),
     SlabR(),
     FullCurrencyBars(),
