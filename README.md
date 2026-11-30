@@ -6,6 +6,10 @@ Automata Mono is a coding font based on
 [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations.
 Ships 10 static TrueType styles from Thin to Bold with matching italics.
 
+![Automata Mono character set and ligatures](docs/assets/images/specimen-1.png)
+
+![Automata Mono styles, ligatures, and redrawn glyphs](docs/assets/images/specimen-2.png)
+
 ## Install
 
 Install with Homebrew on macOS:
@@ -31,11 +35,11 @@ operators with exact Roboto Mono shaping.
 ## Building
 
 Building the fonts requires Git, Make, FontForge with Python, ttfautohint,
-and [uv](https://docs.astral.sh/uv/) (plus `woff2_compress` for building
-documentation webfonts). On macOS:
+and [uv](https://docs.astral.sh/uv/) (plus `woff2_compress` for documentation
+webfonts and `pngquant` for specimen images). On macOS:
 
 ```sh
-brew install fontforge ttfautohint woff2
+brew install fontforge ttfautohint woff2 pngquant
 make
 ```
 
@@ -43,6 +47,7 @@ make
 - `make build` writes the compiled fonts and OFL notices to `fonts/`.
 - `make check` validates tables, metadata, outlines, and HarfBuzz/CoreText shaping.
 - `make proof` renders before/after comparison sheets to `build/proof/`.
+- `make specimens` renders specimen images to `docs/assets/images/`.
 - `make docs` generates WOFF2 webfonts and builds the documentation site to `site/`.
 
 See [Building](https://nanx.me/automata-mono/development/building/) and

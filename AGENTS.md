@@ -13,9 +13,11 @@
 
 - `make` builds and validates; `make check` must pass after any change to
   the build. `make proof` renders before/after sheets to `build/proof/`;
-  look at them after changing glyph designs. `make docs` compresses
-  webfonts into `docs/assets/fonts/` with `woff2_compress` and builds the
-  Zensical documentation site into `site/` in strict mode.
+  look at them after changing glyph designs. `make specimens` renders and
+  compresses specimen PNGs into `docs/assets/images/` with `pngquant`.
+  `make docs` compresses webfonts into `docs/assets/fonts/` with
+  `woff2_compress` and builds the Zensical documentation site into `site/`
+  in strict mode.
 - Update the Zensical docs under `docs/` (`docs/customizations/` and
   `docs/reference/glyph_modules.md`) when adding or changing glyph
   customizations, keeping `README.md` concise.
@@ -23,8 +25,9 @@
   `uv run --locked ruff check`; both must be clean.
 - `scripts/build_font.py` runs in FontForge's Python (`fontforge -script`):
   standard library, `fontforge`, `psMat`, and Ligaturizer only.
-  `scripts/finalize.py`, `validate.py`, and `proof.py` run with `uv run`.
-  `scripts/config.py` is shared and must stay standard-library only.
+  `scripts/finalize.py`, `validate.py`, `proof.py`, and `specimen.py` run
+  with `uv run`. `scripts/config.py` is shared and must stay
+  standard-library only.
 - Upstream checkouts (`RobotoMono/`, `Ligaturizer/`) are fetched at commits
   pinned in the `Makefile`. Never modify them. Update a pin deliberately and
   rebuild from clean.
