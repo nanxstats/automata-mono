@@ -5,10 +5,9 @@ with [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added
 by [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations
 across 10 static styles.
 
-<div class="specimen specimen-ligatures">
-<div>for (int i = 0; i &lt;= j; i++) { a[i] = !ok ? fix(t, y) % 196 : 0; }</div>
-<div>return Get($arg, Q, 0xC6) -&gt; value !== null || fallback &gt;= 1;</div>
-</div>
+![Automata Mono character set and ligatures](assets/images/specimen-1.png)
+
+![Automata Mono styles, ligatures, and redrawn glyphs](assets/images/specimen-2.png)
 
 ## Installation
 

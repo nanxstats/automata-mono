@@ -13,7 +13,9 @@ make
 ```
 
 Building the documentation site webfonts additionally uses `woff2_compress`
-(`brew install woff2` on macOS, `apt install woff2` on Debian/Ubuntu).
+(`brew install woff2` on macOS, `apt install woff2` on Debian/Ubuntu), and
+generating specimen images uses `pngquant` (`brew install pngquant` on macOS,
+`apt install pngquant` on Debian/Ubuntu).
 
 ## Make targets
 
@@ -23,6 +25,7 @@ Building the documentation site webfonts additionally uses `woff2_compress`
 | `make build` | Write the compiled TTFs and OFL notices to `fonts/` |
 | `make check` | Validate every style with [`scripts/validate.py`](validation.md) |
 | `make proof` | Render comparison proof sheets to `build/proof/` |
+| `make specimens` | Render and compress specimen images in `docs/assets/images/` |
 | `make webfonts` | Compress `fonts/AutomataMono-*.ttf` into `docs/assets/fonts/*.woff2` |
 | `make docs` | Build webfonts and the Zensical documentation site into `site/` |
 | `make sources` | Fetch and verify the pinned upstream repositories |
@@ -79,9 +82,10 @@ Two Python runtimes are used:
   may import only the standard library, `fontforge`, `psMat`, and Ligaturizer's
   data/driver modules.
 - **uv-managed Python** (`>=3.12`, locked in `uv.lock`) executes
-  `scripts/finalize.py`, `scripts/validate.py`, `scripts/proof.py`, and the
-  dev tools (`ruff`, `zensical`, `mkdocstrings-python`). `pyproject.toml`
-  enforces a 7-day dependency cooldown (`exclude-newer = "7 days"`).
+  `scripts/finalize.py`, `scripts/validate.py`, `scripts/proof.py`,
+  `scripts/specimen.py`, and the dev tools (`ruff`, `zensical`,
+  `mkdocstrings-python`). `pyproject.toml` enforces a 7-day dependency
+  cooldown (`exclude-newer = "7 days"`).
 - **[`scripts/config.py`](../reference/config.md)** is imported by both
   environments and must remain standard-library only. Keep `STYLES` and
   `FIRA_WEIGHTS` in sync with the `Makefile`.

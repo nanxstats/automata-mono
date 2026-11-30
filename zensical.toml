@@ -37,6 +37,7 @@ nav = [
         "reference/finalize.md",
         "reference/validate.md",
         "reference/proof.md",
+        "reference/specimen.md",
         "reference/customizations.md",
         "reference/glyph_modules.md",
     ] },
