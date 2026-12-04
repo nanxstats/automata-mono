@@ -74,24 +74,28 @@ in `½` `¼` `⅛` keep Roboto's design.
   </div>
 </div>
 
-Roboto's `6` and `9` curve their strokes out of the bowl and end them in an
-upright cut. They now have the open design of JetBrains Mono: a straight
-stroke, cut flat.
+Roboto's `6` and `9` curve their strokes out of tall, asymmetric bowls and end
+them in an upright cut. They now have the open design of JetBrains Mono: a
+symmetric bowl drawn from `o` with a straight stroke, cut flat.
 
+- **Bowl.** Drawn from `o`'s outer contour and counter, fitted to upstream `6`'s
+  width (885 units in Thin, 920 in Regular, 993 in Bold) and 0.60 of the figure
+  height (874 units, against 0.62 in JetBrains Mono and 0.66 to 0.68 in
+  upstream Roboto Mono). It keeps `o`'s wall thicknesses and baseline overshoot
+  (20 to 23 units) and sits centered horizontally in the figure box. Its
+  symmetric counter has a height-to-width ratio of 1.01 to 1.10 across all
+  styles (1.08 in Regular and 1.02 in Bold, against 1.06 and 1.05 in JetBrains
+  Mono, 1.06 in Google Sans Code, and 1.12 to 1.29 in upstream Roboto Mono).
 - **Stroke.** Leans 60 degrees, as in JetBrains Mono (58 to 61); Google Sans
-  Code's leans 48 to 53 and is cut square to the stroke. Its inner edge is
-  tangent to the counter, and it is as thick as the leg of `7` at its flat end:
-  176 units in Regular, 50 in Thin, and 266 in Bold. Its outer edge reaches the
-  figure height within 0.03 of the cell of the middle of the bowl (JetBrains
-  Mono's is within 0.04). It is cut flat at the figure height (`6`) and on the
-  baseline (`9`), where `7`'s bar and leg end.
-- **Bowl.** From halfway around its lower corner, the bowl's side is redrawn as
-  two curves: one to upstream's straight side at the middle of the bowl, and
-  one from there into the stroke. The stroke's inner edge leaves the top of the
-  bowl up to 87 units below its highest point. The rest of the bowl is
-  unchanged.
-- **Counter.** Where the curved stroke pulled away from it, the counter turns a
-  corner of 7 to 27 degrees. Next to a straight stroke, the corner reads as a
-  dent, so it is rounded off with one curve tangent to both sides.
-
-`9` is built like `6` turned half a turn, from its own bowl.
+  Code's leans 48 to 53 and is cut square to the stroke. Its outer edge leaves
+  the bowl at its tangent, and it is as thick as the leg of `7` at its flat
+  end: 176 units in Regular, 50 in Thin, and 266 in Bold. Along the stroke's
+  normal, `o`'s bowl wall already matches that thickness within 2% in Regular
+  and Bold (and within 7.4 units across all styles), so the stroke's inner edge
+  runs aligned with the counter without distorting it, meeting the top of the
+  bowl from its summit in Bold to 64 units below it in Thin. It is cut flat at
+  the figure height (`6`) and on the baseline (`9`), where `7`'s bar and leg
+  end.
+- **Symmetry.** `9` is `6` turned half a turn about the center of the figure
+  box (`cell / 2`, `figure height / 2`), preserving italic slant, contour
+  direction, and mirrored side bearings.
