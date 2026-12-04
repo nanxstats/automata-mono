@@ -1,45 +1,248 @@
-"""6 and 9: a straight stroke from the bowl, instead of Roboto's curved one."""
+"""6 and 9: symmetric bowls drawn from o with a straight 60-degree stroke."""
 
 import math
+from dataclasses import dataclass, replace
 
 import fontforge
 
 from .base import Customization
-from .geometry import Line, bounds, extent, lerp, quadratic, rounded, segments, turn
+from .geometry import Line, bounds, extent, lerp, quadratic, rounded, segments
 from .outline import contour, implied, replace_contours, single_contour
+
+
+@dataclass
+class _Point:
+    """A point in upright coordinates.
+
+    `implied` marks an on-curve point midway between two handles, which
+    TrueType leaves out; it stays midway between them when they move.
+    """
+
+    u: float
+    v: float
+    on: bool
+    implied: bool = False
 
 
 class OpenSixNine(Customization):
     name = "open-six-nine"
     summary = (
-        "6 and 9: straight stroke tangent to the counter, cut flat at the "
-        "figure height and on the baseline, as in JetBrains Mono"
+        "6 and 9: symmetric bowl drawn from o, with a straight stroke tangent "
+        "to it, cut flat at the figure height and on the baseline, as in "
+        "JetBrains Mono"
     )
     redraws = ("six", "nine")
 
+    # Of the figure height: top of 6's bowl (excluding baseline overshoot).
+    # Upstream Roboto Mono rises to 0.66 to 0.68, making the bowl taller than
+    # JetBrains Mono's (0.62). At 0.60, with 6's upstream width, the counter
+    # height-to-width ratio sits at 1.01 to 1.10 across all styles (1.08 in
+    # Regular, 1.02 in Bold; JetBrains Mono is 1.06 and 1.05, Google Sans
+    # Code 1.06).
+    BOWL = 0.60
     # Degrees from the horizontal. JetBrains Mono's strokes lean 58 to 61
-    # degrees, Google Sans Code's 48 to 53. At 60, the stroke's outer edge
-    # reaches the figure height within 0.03 of the cell of the middle of the
-    # bowl, and JetBrains Mono's within 0.04.
+    # degrees, Google Sans Code's 48 to 53.
     ANGLE = 60
-    # Degrees. The bowl's outer edge has one straight side, upright or
-    # nearly so in italics, below where the stroke leaves it.
-    SIDE = 10
-    # Degrees. The side is redrawn from the first on-curve point below it
-    # where the bowl has turned this far toward its bottom. Upstream, that
-    # point has turned 32 to 41 degrees, about halfway around the bowl's
-    # corner, and the points above it at most 21.
-    BASE = 30
-    # Degrees. Upstream, the counter's one corner turns 7 to 27 degrees, and
-    # its smooth points turn at most 3.
-    CORNER = 5
+    # Tolerance on the bowl wall along the stroke's normal matching 7's leg
+    # thickness (fraction of thickness). Across all styles, o's walls match
+    # 7's leg within 0.15 of the leg thickness (within 2% in Regular and Bold).
+    WALL_TOLERANCE = 0.2
 
     def redraw(self, font, style):
+        """Draw 6 as a symmetric bowl from o with a straight 60-degree stroke,
+        and 9 as 6 turned half a turn in the cell.
+
+        Upstream, 6 and 9 have tall bowls (0.66 to 0.68 of the figure height)
+        and asymmetric counters where the curved stroke leaves the side.
+        Here, the bowl is fitted from o's outer contour and counter to
+        upstream 6's width and BOWL of the figure height, keeping o's wall
+        thicknesses and baseline overshoot, and centered horizontally in the
+        figure box. A straight stroke at ANGLE leaves the outer bowl cleanly
+        at its tangent, is as thick as 7's leg, and is cut flat at the figure
+        height. Turning 6 half a turn about the center of the figure box
+        (cell / 2, height / 2) produces 9, preserving italic slant, contour
+        direction, and mirrored side bearings.
+        """
         seven = font["seven"]
         thickness = self._leg(seven, style)
         height = seven.boundingBox()[3]
-        self._redraw(font["six"], style, thickness, height, turned=False)
-        self._redraw(font["nine"], style, thickness, 0, turned=True)
+
+        o_outer_contour, o_inner_contour, _ = _contours(font["o"])
+        o_outer, o_inner = (
+            _frame(o_outer_contour, style),
+            _frame(o_inner_contour, style),
+        )
+        six = font["six"]
+        nine = font["nine"]
+        cell = six.width
+        if nine.width != cell:
+            raise ValueError("Expected 6 and 9 to share the cell width")
+        six_outer, six_inner, six_order = _contours(six)
+        nine_outer, nine_inner, nine_order = _contours(nine)
+
+        six_frame = _frame(six_outer, style)
+        six_box = bounds([(p.u, p.v, p.on) for p in six_frame])
+        bowl_width = six_box[2] - six_box[0]
+
+        outer_box = bounds([(p.u, p.v, p.on) for p in o_outer])
+        inner_box = bounds([(p.u, p.v, p.on) for p in o_inner])
+        left_wall = inner_box[0] - outer_box[0]
+        right_wall = outer_box[2] - inner_box[2]
+        bottom_wall = inner_box[1] - outer_box[1]
+        top_wall = outer_box[3] - inner_box[3]
+        if not (
+            left_wall > 0
+            and right_wall > 0
+            and bottom_wall > 0
+            and top_wall > 0
+            and outer_box[1] < 0
+        ):
+            raise ValueError("Expected o to be a closed bowl with baseline overshoot")
+
+        center = style.upright(cell / 2, height / 2)
+        left = center - bowl_width / 2
+        right = center + bowl_width / 2
+        bottom = outer_box[1]
+        top = self.BOWL * height
+        if not (
+            left + left_wall < right - right_wall
+            and bottom + bottom_wall < top - top_wall
+        ):
+            raise ValueError("Expected o's walls to fit inside the bowl of 6")
+
+        bowl_outer = _fit(o_outer, outer_box, (left, bottom, right, top))
+        bowl_inner = _fit(
+            o_inner,
+            inner_box,
+            (
+                left + left_wall,
+                bottom + bottom_wall,
+                right - right_wall,
+                top - top_wall,
+            ),
+        )
+
+        # Walk bowl_outer counter-clockwise in upright coordinates: down the
+        # left side, around the bottom, up the right side, and over the top.
+        if _signed_area(bowl_outer) < 0:
+            bowl_outer.reverse()
+
+        angle = math.radians(self.ANGLE)
+        direction = (math.cos(angle), math.sin(angle))
+        normal = (-direction[1], direction[0])  # up and to the left
+
+        tan_seg, tan_t, out_ext = _tangent(bowl_outer, normal)
+        in_ext = out_ext - thickness
+        counter_ext = extent([(p.u, p.v, p.on) for p in bowl_inner], normal)
+        if abs((out_ext - counter_ext) - thickness) > self.WALL_TOLERANCE * thickness:
+            raise ValueError("Expected o's bowl wall to match the thickness of 7's leg")
+
+        def line(distance):
+            base = (normal[0] * distance, normal[1] * distance)
+            return Line(base, (base[0] + direction[0], base[1] + direction[1]))
+
+        def beyond_inner(point):
+            return normal[0] * point[0] + normal[1] * point[1] - in_ext
+
+        outer_line, inner_line = line(out_ext), line(in_ext)
+
+        ring_segs = segments([(p.u, p.v, p.on) for p in bowl_outer])
+        seg_count = len(ring_segs)
+        start, control, end = ring_segs[tan_seg]
+        p0, p2 = (
+            (bowl_outer[start].u, bowl_outer[start].v),
+            (
+                bowl_outer[end].u,
+                bowl_outer[end].v,
+            ),
+        )
+        outline = []
+        if control is None:
+            tan_point = lerp(p0, p2, tan_t)
+            outline.append(_Point(*tan_point, True))
+            if tan_t < 1.0 - 1e-6:
+                outline.append(replace(bowl_outer[end], implied=False))
+        else:
+            p1 = (bowl_outer[control].u, bowl_outer[control].v)
+            tan_point = quadratic(p0, p1, p2, tan_t)
+            outline.append(_Point(*tan_point, True))
+            if tan_t < 1.0 - 1e-6:
+                outline.append(_Point(*lerp(p1, p2, tan_t), False))
+                # The handle before `end` moved closer to it, so it is no
+                # longer midway between its neighboring handles.
+                outline.append(replace(bowl_outer[end], implied=False))
+
+        if not (
+            left <= tan_point[0] < center and (bottom + top) / 2 < tan_point[1] < top
+        ):
+            raise ValueError("Expected the stroke of 6 to leave the bowl's upper left")
+
+        crotch = None
+        for offset in range(1, seg_count):
+            s0, sc, s2 = ring_segs[(tan_seg + offset) % seg_count]
+            q0 = (bowl_outer[s0].u, bowl_outer[s0].v)
+            q2 = (bowl_outer[s2].u, bowl_outer[s2].v)
+            if beyond_inner(q0) < 0 <= beyond_inner(q2):
+                # The segment after `s0` is being cut, so `s0` cannot stay implied.
+                outline[-1].implied = False
+                if sc is None:
+                    t = beyond_inner(q0) / (beyond_inner(q0) - beyond_inner(q2))
+                    crotch = lerp(q0, q2, t)
+                else:
+                    q1 = (bowl_outer[sc].u, bowl_outer[sc].v)
+                    t = (
+                        1.0
+                        if beyond_inner(q2) == 0
+                        else inner_line.crossing(q0, q1, q2)
+                    )
+                    crotch = quadratic(q0, q1, q2, t)
+                    if t > 1e-6:
+                        outline.append(_Point(*lerp(q0, q1, t), False))
+                outline.append(_Point(*crotch, True))
+                break
+            if sc is not None:
+                outline.append(replace(bowl_outer[sc]))
+            outline.append(replace(bowl_outer[s2]))
+
+        if crotch is None or not (
+            left < crotch[0] < right and (bottom + top) / 2 < crotch[1] < height
+        ):
+            raise ValueError("Expected the stroke of 6 to meet the bowl's top")
+
+        top_inner = _Point(inner_line.x_at(height), height, True)
+        top_outer = _Point(outer_line.x_at(height), height, True)
+        if not (left < top_outer.u < top_inner.u <= right):
+            raise ValueError("Expected the stroke of 6 to stay within the bowl's width")
+        outline += [top_inner, top_outer]
+
+        # `outline` is counter-clockwise; `bowl_inner` keeps `o`'s counter winding.
+        six_outer_pts = _place(outline, style)
+        if six_outer.isClockwise():
+            six_outer_pts.reverse()
+        six_inner_pts = _place(bowl_inner, style)
+        if o_inner_contour.isClockwise() != six_inner.isClockwise():
+            six_inner_pts.reverse()
+
+        six_contours = [
+            contour(six_outer_pts, like=six_outer),
+            contour(six_inner_pts, like=six_inner),
+        ]
+        replace_contours(six, six_contours if six_order else six_contours[::-1])
+
+        # Turn 6 half a turn about (cell / 2, height / 2) to build 9.
+        # Half-turn preserves contour winding.
+        nine_outer_pts = _turn_half(six_outer_pts, cell, height)
+        if six_outer.isClockwise() != nine_outer.isClockwise():
+            nine_outer_pts.reverse()
+        nine_inner_pts = _turn_half(six_inner_pts, cell, height)
+        if six_inner.isClockwise() != nine_inner.isClockwise():
+            nine_inner_pts.reverse()
+
+        nine_contours = [
+            contour(nine_outer_pts, like=nine_outer),
+            contour(nine_inner_pts, like=nine_inner),
+        ]
+        replace_contours(nine, nine_contours if nine_order else nine_contours[::-1])
 
     @staticmethod
     def _leg(glyph, style):
@@ -62,222 +265,101 @@ class OpenSixNine(Customization):
             raise ValueError("Expected the leg of 7 to have straight edges")
         return Line(upright(left), upright(top)).distance(upright(right))
 
-    def _redraw(self, glyph, style, thickness, level, turned):
-        """Replace the curved stroke with a straight one cut flat at `level`.
 
-        Upstream, the outer contour runs from the stroke's end down its
-        outer edge, onto a straight side of the bowl, around the bowl, and
-        over the bowl's top into a corner, where the stroke's inner edge
-        leaves it. The new stroke's inner edge is tangent to the counter at
-        ANGLE, and its outer edge is `thickness` further out. The bowl's
-        side, from halfway down its lower curve, is redrawn as two curves:
-        one to a point on upstream's straight side, tangent to it, and one
-        from there into the stroke's outer edge. The inner edge stops where
-        it meets the top of the bowl.
+def _contours(glyph):
+    """Outer contour, counter, and whether the outer contour comes first."""
+    name = glyph.glyphname
+    layer = glyph.foreground
+    if glyph.references or len(layer) != 2:
+        raise ValueError(f"Expected {name} to be an outline and a counter")
+    outer_index = max(range(2), key=lambda i: _width(layer[i]))
+    outer, inner = layer[outer_index], layer[1 - outer_index]
+    if inner.isClockwise() == outer.isClockwise():
+        raise ValueError(f"Expected the counter of {name} inside its outline")
+    return outer, inner, outer_index == 0
 
-        Built for 6 in upright coordinates. 9 is built turned half a turn,
-        so its tail is 6's stroke and its baseline is 6's figure height.
-        """
-        name = glyph.glyphname
-        layer = glyph.foreground
-        if glyph.references or len(layer) != 2:
-            raise ValueError(
-                f"Expected {name} to be a bowl with a stroke, and a counter"
+
+def _frame(outline, style):
+    points = list(outline)
+    return [
+        _Point(style.upright(p.x, p.y), p.y, p.on_curve, flag)
+        for p, flag in zip(points, implied(points), strict=True)
+    ]
+
+
+def _fit(points, source, target):
+    """Copies of `points` stretched along each axis from `source` onto `target`."""
+    (u0, v0, u1, v1), (x0, y0, x1, y1) = source, target
+    su, sv = (x1 - x0) / (u1 - u0), (y1 - y0) / (v1 - v0)
+    return [
+        replace(point, u=x0 + (point.u - u0) * su, v=y0 + (point.v - v0) * sv)
+        for point in points
+    ]
+
+
+def _tangent(points, normal):
+    """Segment index, parameter t, and dot product where `points` reaches
+    farthest along unit vector `normal`.
+    """
+    tuples = [(p.u, p.v, p.on) for p in points]
+
+    def along(index):
+        return normal[0] * tuples[index][0] + normal[1] * tuples[index][1]
+
+    best_seg, best_t, best_val = 0, 0.0, -math.inf
+    for seg_index, (start, control, end) in enumerate(segments(tuples)):
+        a0, a2 = along(start), along(end)
+        if a0 > best_val:
+            best_seg, best_t, best_val = seg_index, 0.0, a0
+        if a2 > best_val:
+            best_seg, best_t, best_val = seg_index, 1.0, a2
+        if control is not None:
+            a1 = along(control)
+            denominator = a0 - 2 * a1 + a2
+            if denominator and 0 < (a0 - a1) / denominator < 1:
+                t = (a0 - a1) / denominator
+                val = (1 - t) ** 2 * a0 + 2 * t * (1 - t) * a1 + t**2 * a2
+                if val > best_val:
+                    best_seg, best_t, best_val = seg_index, t, val
+    return best_seg, best_t, best_val
+
+
+def _place(points, style):
+    """fontforge points, slanted back and rounded.
+
+    Implied points stay midway between the rounded handles.
+    """
+    result = [fontforge.point(*rounded(style.slanted(p.u, p.v)), p.on) for p in points]
+    count = len(points)
+    for index, point in enumerate(points):
+        if point.implied:
+            before, after = result[index - 1], result[(index + 1) % count]
+            if before.on_curve or after.on_curve:
+                raise ValueError("Expected an implied point between two handles")
+            result[index] = fontforge.point(
+                (before.x + after.x) / 2, (before.y + after.y) / 2, True
             )
-        outer_index = max(range(2), key=lambda i: _width(layer[i]))
-        original, counter = layer[outer_index], layer[1 - outer_index]
-        if counter.isClockwise() == original.isClockwise():
-            raise ValueError(f"Expected the counter of {name} inside its outline")
-        sign = -1 if turned else 1
+    return result
 
-        def framed(point):
-            return (
-                sign * style.upright(point.x, point.y),
-                sign * point.y,
-                point.on_curve,
-            )
 
-        def unframed(point):
-            return rounded(style.slanted(sign * point[0], sign * point[1]))
+def _turn_half(points, width, height):
+    """Turn `points` half a turn about (width / 2, height / 2)."""
+    return [
+        fontforge.point(width - point.x, height - point.y, point.on_curve)
+        for point in points
+    ]
 
-        smoothed = self._smooth(counter, framed, unframed, name)
-        hole = [framed(point) for point in smoothed]
-        left, bottom, right, top = bounds(hole)
-        level *= sign
 
-        angle = math.radians(self.ANGLE)
-        direction = (math.cos(angle), math.sin(angle))
-        normal = (-direction[1], direction[0])  # up and to the left
-        reach = extent(hole, normal)
-
-        def line(distance):
-            base = (normal[0] * distance, normal[1] * distance)
-            return Line(base, (base[0] + direction[0], base[1] + direction[1]))
-
-        def beyond(point):
-            return normal[0] * point[0] + normal[1] * point[1] - reach
-
-        inner, outer = line(reach), line(reach + thickness)
-
-        points = list(original)
-        count = len(points)
-        frame = [framed(point) for point in points]
-
-        def xy(index):
-            return frame[index % count][:2]
-
-        sides = [
-            i
+def _signed_area(points):
+    on = [p for p in points if p.on]
+    count = len(on)
+    return (
+        sum(
+            on[i].u * on[(i + 1) % count].v - on[(i + 1) % count].u * on[i].v
             for i in range(count)
-            if frame[i][2]
-            and frame[(i + 1) % count][2]
-            and all(left > x and bottom < y < top for x, y in (xy(i), xy(i + 1)))
-            and abs(xy(i + 1)[0] - xy(i)[0])
-            < abs(xy(i + 1)[1] - xy(i)[1]) * math.tan(math.radians(self.SIDE))
-        ]
-        if len(sides) != 1:
-            raise ValueError(f"Expected the bowl of {name} to have one straight side")
-        foot, head = sorted((sides[0], (sides[0] + 1) % count), key=lambda i: xy(i)[1])
-        # `step` walks from the straight side down around the bowl, over its
-        # top, and up the stroke's inner edge.
-        step = 1 if (foot - head) % count == 1 else -1
-        side = Line(xy(head), xy(foot))
-        base = next(
-            (
-                index
-                for index in ((foot + k * step) % count for k in range(1, count))
-                if frame[index][2]
-                and turn(
-                    xy(head), xy(foot), _shifted(xy(foot), xy(index - step), xy(index))
-                )
-                >= self.BASE
-            ),
-            None,
         )
-        if base is None:
-            raise ValueError(f"Expected the bowl of {name} to curve below its side")
-        low = side.intersection(Line(xy(base - step), xy(base)))
-        high = side.intersection(outer)
-        middle = lerp(low, high, 0.5)
-        join = (
-            high[0] + math.dist(middle, high) * direction[0],
-            high[1] + math.dist(middle, high) * direction[1],
-        )
-        if not (
-            xy(base)[1] < low[1] < high[1] < join[1] < level
-            and _dot(xy(base - step), xy(base), low, xy(base)) > 0
-        ):
-            raise ValueError(f"Expected the stroke of {name} to leave the bowl's side")
-
-        order = [(base + k * step) % count for k in range(count)]
-        path = [frame[i] for i in order]
-        crossing = next(
-            (
-                segment
-                for segment in segments(path)
-                if beyond(path[segment[0]]) < 0 <= beyond(path[segment[2]])
-            ),
-            None,
-        )
-        if crossing is None:
-            raise ValueError(f"Expected the stroke of {name} to cross the bowl's top")
-        start, control, end = crossing
-        p0, p2 = path[start][:2], path[end][:2]
-        if control is None:
-            t = beyond(p0) / (beyond(p0) - beyond(p2))
-            crotch, handle = lerp(p0, p2, t), None
-        else:
-            p1 = path[control][:2]
-            t = 1.0 if beyond(p2) == 0 else inner.crossing(p0, p1, p2)
-            crotch, handle = quadratic(p0, p1, p2, t), lerp(p0, p1, t)
-        if not (left < crotch[0] < right and (bottom + top) / 2 < crotch[1] < level):
-            raise ValueError(f"Expected the stroke of {name} to leave the bowl's top")
-
-        kept = [points[i] for i in order[: start + 1]]
-        for k in {0, start}:
-            # Next to a new handle, an implied point is implied no longer;
-            # round it as TrueType will.
-            kept[k] = fontforge.point(round(kept[k].x), round(kept[k].y), True)
-        high, low = unframed(high), unframed(low)
-        outline = [
-            *kept,
-            *([] if handle is None else [fontforge.point(*unframed(handle), False)]),
-            unframed(crotch),
-            unframed((inner.x_at(level), level)),
-            unframed((outer.x_at(level), level)),
-            unframed(join),
-            fontforge.point(*high, False),
-            # Midway between the handles, so TrueType leaves it implied.
-            fontforge.point((high[0] + low[0]) / 2, (high[1] + low[1]) / 2, True),
-            fontforge.point(*low, False),
-        ]
-        if step < 0:
-            outline.reverse()
-        contours = [contour(outline, like=original), contour(smoothed, like=counter)]
-        replace_contours(glyph, contours if outer_index == 0 else contours[::-1])
-
-    def _smooth(self, counter, framed, unframed, name):
-        """The counter's points, with its one corner rounded off.
-
-        Upstream, the counter turns a corner where the curved stroke pulls
-        away from it: a straight side leads into a curve 7 to 27 degrees
-        off. Next to a straight stroke, the corner reads as a dent. From the
-        far end of the straight side to the next on-curve point that
-        TrueType stores, it is replaced by one curve tangent to both.
-        """
-        points = list(counter)
-        count = len(points)
-        frame = [framed(point) for point in points]
-
-        def xy(index):
-            return frame[index % count][:2]
-
-        corners = [
-            i
-            for i in range(count)
-            if points[i].on_curve and turn(xy(i - 1), xy(i), xy(i + 1)) > self.CORNER
-        ]
-        if len(corners) != 1:
-            raise ValueError(f"Expected the counter of {name} to turn one corner")
-        corner = corners[0]
-        before, after = points[corner - 1], points[(corner + 1) % count]
-        if before.on_curve == after.on_curve:
-            raise ValueError(
-                f"Expected the counter of {name} to turn from a straight side"
-            )
-        # `step` walks from the straight side through the corner.
-        step = 1 if before.on_curve else -1
-        start = (corner - step) % count
-        flags = implied(points)
-        end = (corner + step) % count
-        while not points[end].on_curve or flags[end]:
-            end = (end + step) % count
-        handle = Line(xy(start), xy(corner)).intersection(Line(xy(end), xy(end + step)))
-        if (
-            _dot(xy(start), xy(corner), xy(start), handle) <= 0
-            or _dot(handle, xy(end), xy(end), xy(end + step)) <= 0
-        ):
-            raise ValueError(f"Expected the counter of {name} to curve past its corner")
-
-        outline = []
-        index = end
-        while index != start:
-            outline.append(points[index])
-            index = (index + step) % count
-        outline += [points[start], fontforge.point(*unframed(handle), False)]
-        if step < 0:
-            outline.reverse()
-        return outline
-
-
-def _dot(a, b, c, d):
-    """Dot product of the vectors from a to b and from c to d."""
-    return (b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1])
-
-
-def _shifted(origin, a, b):
-    """The point that is to `origin` as b is to a."""
-    return origin[0] + b[0] - a[0], origin[1] + b[1] - a[1]
+        / 2
+    )
 
 
 def _width(outline):
