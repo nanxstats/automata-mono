@@ -66,13 +66,14 @@ CODE_SNIPPET_LINES = (
     'if (!err && n >= 0.96) Get(Query($id, "a@b.io") || 1);',
 )
 
-# 4x4 grid of representative upstream-vs-Automata glyph comparisons.
+# 5x4 grid of upstream-vs-Automata glyph comparisons (all 20 customizations).
 GLYPH_PAIRS = (
     ("a", "straight-a"),
     ("e", "flat-e"),
     ("r", "slab-r"),
     ("y", "straight-y"),
     ("g", "flat-hooks"),
+    ("i", "tittles"),
     ("t", "taller-t"),
     ("G", "spur-g"),
     ("Q", "flat-tail-q"),
@@ -80,10 +81,13 @@ GLYPH_PAIRS = (
     ("1", "footed-one"),
     ("6", "open-six-nine"),
     (";", "straight-comma"),
+    ("?", "larger-dots"),
     ("@", "upright-at"),
     ("%", "full-percent-slash"),
     ("$", "full-currency-bars"),
     ("[", "longer-brackets"),
+    ("(", "flat-parens"),
+    ("{", "flat-braces"),
 )
 
 

@@ -13,6 +13,10 @@ registered in `CUSTOMIZATIONS`.
 
 ::: customizations.brackets
 
+::: customizations.parens
+
+::: customizations.braces
+
 ::: customizations.a_tail
 
 ::: customizations.at_bowl

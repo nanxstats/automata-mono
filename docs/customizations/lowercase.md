@@ -137,6 +137,11 @@ upward, like theirs.
   about 0.009 em left of the stem center. That offsets the top serif of `i` and
   the hook of `j`, which pull the letter's mass left. Roboto centers its dots
   within 0.004 em; Automata Mono uses 0.009 em (18 units).
+- **Shape.** In upstream `RobotoMono-Medium`, `i`'s 18-point dot has a
+  lower-right kink from mismatched point layouts between the Regular and Bold
+  masters. Single-dot glyphs (`i`, `j`, `į`) all draw from `j`'s clean
+  12-point oval so `i` stays symmetric in Medium as well (`ĳ` keeps its own
+  narrower pair).
 
 `į`, `ĳ`, `ị`, and Cyrillic `і` `ј` follow. Accented forms that use dotless `ı`
 or `ȷ` (`í`, `ï`, `ĵ`, etc.) are unaffected.

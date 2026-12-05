@@ -96,6 +96,93 @@ unchanged, and italic arm tips keep their slant.
 
 ---
 
+## Parentheses { #flat-parens }
+
+**Module:** [`customizations.parens`](../reference/glyph_modules.md#customizations.parens)
+(`FlatParens`) · **Redraws:** `parenleft`, `parenright`
+
+<div class="specimen specimen-glyphs">
+  <div class="specimen-pair">
+    <span>( ) [ ] { }  (x) ({[0]}) fix(a, b)</span>
+    <span class="specimen-italic">( ) [ ] { }  (x) ({[0]}) fix(a, b)</span>
+  </div>
+</div>
+
+Roboto's parentheses taper sharply from their vertical middle down to sheared
+ends (~70 to 71 degrees): 119.5 units at the cut against 185 at the middle in
+Regular (65%), and 159.4 against 239 in Bold, where even the middle is 14%
+lighter than `[`'s stem. That taper makes `()` read visually light beside `[]`
+and surrounding letters, and the glyph hangs much lower than `[` (`-470` to
+`1643` in Regular against `[`'s `-312` to `1664`).
+
+- **Flat vertical cuts and stroke weight.** Both halves now run from a short
+  straight vertical middle (`0.14` of the half-height) along a smooth cubic arc
+  entering a flat vertical cut at 14 degrees above horizontal, matching the
+  vertical cut language of `[]` and `{}` (as in JetBrains Mono, whose ends
+  enter at 12.6 degrees). As a single open curved stroke, `()` takes 1.04×
+  `O`'s vertical stroke at the middle—190 units in Regular (against `[`'s 175
+  and `n`'s 185) and 296 in Bold (against `[`'s 277 and `n`'s 279)—and keeps
+  full terminal weight at the cut (174 in Regular, 252 in Bold, against `[`'s
+  152 and 215 arms). The inner curve is solved in closed form at its midpoint
+  as an exact elliptical-pen normal offset of the outer arc, so the stroke
+  neither thins nor bulges across weights.
+- **Width and alignment.** Total upright width is `0.415` of the cell plus
+  `0.55` of the stroke: `0.44` of the cell in Thin, `0.50` in Regular (matching
+  JetBrains Mono's `0.500`), and `0.55` in Bold (cleanly wider than Automata's
+  `[` at `0.53`, vs upstream's narrow `0.45`). Vertically, `()` aligns to `[`
+  with `0.01` em (`20` units) of optical overshoot top and bottom, matching
+  `O`'s overshoot and JetBrains Mono's `0.01` em overshoot above `[`. `(` shifts
+  `0.035` of the cell right toward the enclosed content and `)` mirrors it
+  about `O`'s upright center. Italics slant the upright outline and stay inside
+  the cell in every weight.
+
+---
+
+## Curly brackets { #flat-braces }
+
+**Module:** [`customizations.braces`](../reference/glyph_modules.md#customizations.braces)
+(`FlatBraces`) · **Redraws:** `braceleft`, `braceright`
+
+<div class="specimen specimen-glyphs">
+  <div class="specimen-pair">
+    <span>{ } [ ] ( )  {x} ({[0]}) { return a[i]; }</span>
+    <span class="specimen-italic">{ } [ ] ( )  {x} ({[0]}) { return a[i]; }</span>
+  </div>
+</div>
+
+Roboto's curly brackets sweep across nearly a quarter of their height into
+angled cuts (~78 to 80 degrees in Regular and Bold, 66 in Thin) with no flat
+horizontal runs, taper to 63% of their stem at the ends (117 in Regular, 162
+in Bold), and stay narrow across weights (`0.55` of the cell in Regular and
+`0.54` in Bold—barely wider than Automata's `[` at `0.53`). Their vertical
+placement also drifts below `[` and varies across weights (`-441` in Thin vs
+`-360` in Bold).
+
+- **Flat vertical cuts and straighter geometry.** `{` and `}` now end in crisp
+  flat vertical cuts at the top arm, bottom arm, and middle nose, with long
+  straight horizontal arms (`184` units in Regular, `165` in Bold), a straight
+  middle nose (`164` in Regular, `147` in Bold), and long straight vertical
+  stems joined by tight geometric quarter-ellipse bends, as in JetBrains Mono,
+  Geist Mono, and DM Mono. The inner middle crotch is built from an offset
+  ellipse intersected at the vertical midpoint with a weight-proportional ink
+  trap, holding the minimum bend thickness at `0.94` to `0.96` of the
+  horizontal stroke from Thin to Bold so Thin does not pinch and Bold does not
+  darken.
+- **Weight, width, and alignment.** Vertical stems and horizontal arms/nose use
+  `O`'s vertical and horizontal strokes (`182`/`164` in Regular, `285`/`232` in
+  Bold)—naturally 3% to 4% thicker vertically and 6% to 7% thicker horizontally
+  than `[]` for optical balance, and ~40% thicker than upstream's tapered tips.
+  Upright width is `0.56` of the cell plus `0.65` of the stem: `0.59` of the
+  cell in Thin, `0.66` in Regular (between DM Mono's `0.623` and JetBrains
+  Mono's `0.717`), and `0.71` in Bold (vs JetBrains Bold's `0.737`), restoring
+  the delimiter width progression `[ < ( < { < O`. Vertically, `{}` matches
+  `[]`'s exact top and bottom, as in JetBrains Mono and DM Mono. `{` shifts
+  `0.01` of the cell left to center its visual mass and `}` mirrors it about
+  `O`'s upright center. Italics slant the upright outline and stay inside the
+  cell even in Bold Italic.
+
+---
+
 ## Percent { #full-percent-slash }
 
 **Module:** [`customizations.percent`](../reference/glyph_modules.md#customizations.percent)

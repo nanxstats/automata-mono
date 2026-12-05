@@ -53,8 +53,12 @@
   em left of the stem center, straight-tail y from upstream's tapered
   junction (parallel to the right edge, cut flat at the descender), t stem at
   0.86 of the way
-  from x-height to cap height, bracket arms 0.30 of the cell past the stem,
-  a straight a stem cut flat at the baseline (ą follows), an @ of d's bowl
+  from x-height to cap height,   bracket arms 0.30 of the cell past the stem, parentheses with flat vertical
+  cuts, 1.04× O's stroke without tapering, and a wider curve aligned to [] with
+  0.01 em overshoot, curly brackets with flat vertical cuts, straight
+  horizontal arms, nose, and stems at O's stroke weights, wider proportions
+  (0.56 of the cell plus 0.65 of the stem), and an ink-trapped inner crotch
+  aligned to [], a straight a stem cut flat at the baseline (ą follows), an @ of d's bowl
   on a straight stem at the weight of m's stems, the bowl 0.78 of the
   x-height tall and half its counter's width from the ring, which is O's
   top half and lower left quarter, straight beside the bowl, keeps

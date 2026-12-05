@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 from config import STYLES, output_name, upstream_font
 
 GLYPHS_TEXT = (
-    "ij; a@\u0105, b  y \u1ef5 \u0443 \u0133  tf\u0165\u0163 g [0] %/ r\u0159\u0157"
+    "ij; a@\u0105, b  y \u1ef5 \u0443 \u0133  tf\u0165\u0163 g ({[0]}) %/ r\u0159\u0157"
     " $\u00a2 CG\u0122 6 OQ 0\u00d8 1lI 69 .:!?\u00a1\u00bf ce\u0119"
 )
 CODE_TEXT = (

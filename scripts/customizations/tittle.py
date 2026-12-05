@@ -1,8 +1,8 @@
 """i and j: larger dots at a constant gap above the stem, shifted slightly left."""
 
-import psMat
-
 from .base import Customization
+from .geometry import bounds
+from .outline import contour, mapped, replace_contours
 
 
 class Tittles(Customization):
@@ -38,7 +38,18 @@ class Tittles(Customization):
     def redraw(self, font, style):
         gap = round(self.GAP * style.em)
         offset = self.OFFSET * style.em
-        upright, slanted = (1, 0, -style.slant, 1, 0, 0), (1, 0, style.slant, 1, 0, 0)
+        # Upstream RobotoMono-Medium's `i` dot has a 27.5-degree lower-right
+        # kink from mismatched point layouts between the Regular and Bold
+        # 18-point masters. `j` draws the same dot as a clean 12-point oval in
+        # every weight and italic, so single-dot glyphs (i, j, iogonek) share
+        # `j`'s clean dot outline while `ij` keeps its own narrower pair.
+        _, j_dots = self._split(font["j"])
+        if len(j_dots) != 1:
+            raise ValueError("Expected 1 dot on j")
+        j_dot = font["j"].foreground[j_dots[0]].dup()
+        j_left, j_bottom, j_right, _ = _upright_bounds(j_dot, style)
+        j_center = (j_left + j_right) / 2
+
         for name, count in self.DOTS.items():
             glyph = font[name]
             stem_top, dots = self._split(glyph)
@@ -48,13 +59,12 @@ class Tittles(Customization):
             stems = self._stems(
                 [layer[i] for i in range(len(layer)) if i not in dots],
                 stem_top,
-                upright,
+                style,
             )
+            rebuilt = list(layer)
             for index in dots:
                 dot = layer[index]
-                measured = dot.dup()
-                measured.transform(upright)
-                left, bottom, right, _ = measured.boundingBox()
+                left, bottom, right, _ = _upright_bounds(dot, style)
                 center = (left + right) / 2
                 stem = min(stems, key=lambda span: abs(sum(span) / 2 - center))
                 if not stem[0] < center < stem[1]:
@@ -62,18 +72,30 @@ class Tittles(Customization):
                 lift = stem_top + gap - bottom
                 if abs(lift) > gap:
                     raise ValueError("Unexpected dot position on " + name)
-                # In upright coordinates: grow from the bottom center, so the gap
-                # holds, then center the dot OFFSET left of the stem.
-                k = self.SCALE
-                grow = (k, 0, 0, k, center * (1 - k), bottom * (1 - k))
-                move = psMat.translate(sum(stem) / 2 - offset - center, lift)
-                transform = upright
-                for step in (grow, move, slanted):
-                    transform = psMat.compose(transform, step)
-                dot.transform(transform)
-                layer[index] = dot
-            glyph.foreground = layer
-            glyph.round()
+
+                if count == 1:
+                    source, src_center, src_bottom = j_dot, j_center, j_bottom
+                else:
+                    source, src_center, src_bottom = dot, center, bottom
+                target_x = sum(stem) / 2 - offset
+                target_y = stem_top + gap
+
+                def placed(
+                    x,
+                    y,
+                    sc=src_center,
+                    sb=src_bottom,
+                    tx=target_x,
+                    ty=target_y,
+                ):
+                    u = style.upright(x, y)
+                    return style.slanted(
+                        tx + (u - sc) * self.SCALE,
+                        ty + (y - sb) * self.SCALE,
+                    )
+
+                rebuilt[index] = contour(mapped(list(source), placed), like=dot)
+            replace_contours(glyph, rebuilt)
 
     @staticmethod
     def _split(glyph):
@@ -94,7 +116,7 @@ class Tittles(Customization):
         ), dots
 
     @staticmethod
-    def _stems(body, stem_top, upright):
+    def _stems(body, stem_top, style):
         """Left and right edges of the stems, in upright coordinates.
 
         Measured on the straight part of the stem, between the bottom serif
@@ -102,10 +124,12 @@ class Tittles(Customization):
         """
         height = 0.6 * stem_top
         crossings = []
-        for contour in body:
-            contour = contour.dup()
-            contour.transform(upright)
-            points = [(point.x, point.y) for point in contour if point.on_curve]
+        for outline in body:
+            points = [
+                (style.upright(point.x, point.y), point.y)
+                for point in outline
+                if point.on_curve
+            ]
             for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
                 if (y1 - height) * (y2 - height) < 0:
                     crossings.append(x1 + (height - y1) * (x2 - x1) / (y2 - y1))
@@ -113,3 +137,7 @@ class Tittles(Customization):
         if not crossings or len(crossings) % 2:
             raise ValueError("Could not measure the stems")
         return list(zip(crossings[::2], crossings[1::2], strict=True))
+
+
+def _upright_bounds(outline, style):
+    return bounds([(style.upright(p.x, p.y), p.y, p.on_curve) for p in outline])

@@ -67,6 +67,43 @@ def quadratic(p0, p1, p2, t):
     return lerp(lerp(p0, p1, t), lerp(p1, p2, t), t)
 
 
+def cubic(p0, p1, p2, p3, t):
+    """Point and derivative vector at t on the cubic Bézier curve p0..p3."""
+    mt = 1 - t
+    point = (
+        mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0],
+        mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1],
+    )
+    tangent = (
+        3 * mt**2 * (p1[0] - p0[0])
+        + 6 * mt * t * (p2[0] - p1[0])
+        + 3 * t**2 * (p3[0] - p2[0]),
+        3 * mt**2 * (p1[1] - p0[1])
+        + 6 * mt * t * (p2[1] - p1[1])
+        + 3 * t**2 * (p3[1] - p2[1]),
+    )
+    return point, tangent
+
+
+def cubic_to_quadratics(p0, p1, p2, p3, splits=1):
+    """Approximate a cubic Bézier as (q1, q2, end) quadratic pairs.
+
+    Splits the cubic `splits - 1` times at t = 0.5, then converts each piece
+    into two quadratics with exact endpoint tangents meeting at the implied
+    on-curve midpoint `(q1 + q2) / 2`.
+    """
+    pieces = [(p0, p1, p2, p3)]
+    for _ in range(splits - 1):
+        subdivided = []
+        for a, b, c, d in pieces:
+            ab, bc, cd = lerp(a, b, 0.5), lerp(b, c, 0.5), lerp(c, d, 0.5)
+            abc, bcd = lerp(ab, bc, 0.5), lerp(bc, cd, 0.5)
+            mid = lerp(abc, bcd, 0.5)
+            subdivided.extend([(a, ab, abc, mid), (mid, bcd, cd, d)])
+        pieces = subdivided
+    return [(lerp(a, b, 0.75), lerp(d, c, 0.75), d) for a, b, c, d in pieces]
+
+
 def rounded(point):
     return round(point[0]), round(point[1])
 

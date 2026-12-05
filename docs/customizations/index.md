@@ -7,8 +7,8 @@ rule covers all five weights and their matching italics (slanted to Roboto Mono
 Italic's 10-degree angle).
 
 <div class="specimen specimen-glyphs">
-  <div>ij; a@ą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
-  <div class="specimen-italic">ij; a@ą, b  y ỵ у ĳ  tfťţ g [0] %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
+  <div>ij; a@ą, b  y ỵ у ĳ  tfťţ g ({[0]}) %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
+  <div class="specimen-italic">ij; a@ą, b  y ỵ у ĳ  tfťţ g ({[0]}) %/ rřŗ $¢ CGĢ 6 OQ 0Ø 1lI 69 .:!¡?¿ ceę</div>
 </div>
 
 ## Summary of changes
@@ -31,6 +31,8 @@ Italic's 10-degree angle).
 | `!` `?` `¡` `¿` | Dots 0.79 to 0.84 as wide as the period (0.97 in Thin) | Dots 0.9 as wide as the larger period, as in JetBrains Mono and Source Code Pro, at Roboto's gap from the stroke | [`larger-dots`](punctuation.md#larger-dots) |
 | `,` `;` | Flat head with a curved hook | Straight tapered tail in the style of JetBrains Mono, its head grown with the period | [`straight-comma`](punctuation.md#straight-comma) |
 | `[` `]` | Arms extend 0.18 of the cell past the stem in Regular, shrinking to 0.14 in Bold | Arms extend 0.30 of the cell in every weight | [`longer-brackets`](punctuation.md#longer-brackets) |
+| `(` `)` | Tapered stroke ending in sheared ~70-degree cuts, light beside `[]`, hanging well below `[` | Flat vertical cuts, fuller optically compensated stroke (`1.04×` `O`'s) without taper, wider curve (`0.50` of the cell in Regular) aligned to `[]` with `0.01` em overshoot, as in JetBrains Mono | [`flat-parens`](punctuation.md#flat-parens) |
+| `{` `}` | Narrow (`0.54`–`0.55` of the cell), sweeping curves with no straight horizontal runs and tapered ~79-degree cuts | Flat vertical cuts, straight horizontal arms, nose, and stems at `O`'s stroke weights, wider width (`0.66` of the cell in Regular, `0.71` in Bold) aligned to `[]`, as in JetBrains Mono, Geist Mono, and DM Mono | [`flat-braces`](punctuation.md#flat-braces) |
 | `%` | Short slash across the middle of the glyph, ends cut square to the stroke | Slash runs from the baseline to the cap height across the rings, cut flat like `/`, as in JetBrains Mono | [`full-percent-slash`](punctuation.md#full-percent-slash) |
 | `$` `¢` | Bar ends stick out above and below the outline | Bar runs through the glyph from top to bottom, as in JetBrains Mono, IBM Plex Mono, and DM Mono | [`full-currency-bars`](punctuation.md#full-currency-bars) |
 | `@` | Single-story `a` of its own, slanted even in upright styles, its tail curling out into a ring that sits on the baseline | Upright bowl on a straight stem at the weight of `m`'s stems, arching over into a ring drawn from `O` that hangs below the baseline, centered on the lowercase, as in JetBrains Mono, DM Mono, and Google Sans Code | [`upright-at`](punctuation.md#upright-at) |
