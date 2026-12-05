@@ -115,26 +115,28 @@ lighter than `[`'s stem. That taper makes `()` read visually light beside `[]`
 and surrounding letters, and the glyph hangs much lower than `[` (`-470` to
 `1643` in Regular against `[`'s `-312` to `1664`).
 
-- **Flat vertical cuts and stroke weight.** Both halves now run from a short
-  straight vertical middle (`0.14` of the half-height) along a smooth cubic arc
-  entering a flat vertical cut at 14 degrees above horizontal, matching the
-  vertical cut language of `[]` and `{}` (as in JetBrains Mono, whose ends
-  enter at 12.6 degrees). As a single open curved stroke, `()` takes 1.04×
-  `O`'s vertical stroke at the middle—190 units in Regular (against `[`'s 175
-  and `n`'s 185) and 296 in Bold (against `[`'s 277 and `n`'s 279)—and keeps
-  full terminal weight at the cut (174 in Regular, 252 in Bold, against `[`'s
-  152 and 215 arms). The inner curve is solved in closed form at its midpoint
-  as an exact elliptical-pen normal offset of the outer arc, so the stroke
-  neither thins nor bulges across weights.
-- **Width and alignment.** Total upright width is `0.415` of the cell plus
-  `0.55` of the stroke: `0.44` of the cell in Thin, `0.50` in Regular (matching
-  JetBrains Mono's `0.500`), and `0.55` in Bold (cleanly wider than Automata's
-  `[` at `0.53`, vs upstream's narrow `0.45`). Vertically, `()` aligns to `[`
-  with `0.01` em (`20` units) of optical overshoot top and bottom, matching
-  `O`'s overshoot and JetBrains Mono's `0.01` em overshoot above `[`. `(` shifts
-  `0.035` of the cell right toward the enclosed content and `)` mirrors it
-  about `O`'s upright center. Italics slant the upright outline and stay inside
-  the cell in every weight.
+- **Circular arcs and flat cuts.** The outer edge is a single circular arc
+  that turns evenly from the vertical middle to the ends, with no straight run,
+  and meets flat horizontal cuts at `[`'s top and bottom at 48 degrees above
+  horizontal. IBM Plex Mono, Geist Mono, and DM Mono draw nearly circular arcs
+  the same way, ending at 40 to 49 degrees in cuts level with `[`; JetBrains
+  Mono is the only reference that cuts vertically, after a straight middle.
+- **Stroke weight.** As a single open curved stroke, `()` takes 1.04× `O`'s
+  vertical stroke at the middle: 190 units in Regular (against `[`'s 175 and
+  `n`'s 185) and 296 in Bold (against `[`'s 277 and `n`'s 279). The inner edge
+  is a second circle, shifted toward the open side, so the stroke thins
+  smoothly to `0.80` of the middle at the cuts: 152 units in Regular and 238 in
+  Bold. That keeps the ends heavier than upstream Roboto and Geist Mono
+  (`0.71`) without the blunt cuts of DM Mono and Source Code Pro (`0.86` to
+  `0.88`) at this weight.
+- **Width and alignment.** Each weight keeps the 48-degree arc and adds its
+  stroke inside it, so `()` is `0.36` of the cell wide in Thin, `0.47` in
+  Regular (Geist Mono `0.467`, DM Mono `0.473`, IBM Plex Mono `0.482`), and
+  `0.57` in Bold (Geist Mono `0.547`, IBM Plex Mono `0.593`), between `[` and
+  `{` in every weight. Vertically, `()` spans exactly `[`'s height, as in IBM
+  Plex Mono, Geist Mono, and DM Mono. `(` shifts `0.035` of the cell right
+  toward the enclosed content and `)` mirrors it about `O`'s upright center.
+  Italics slant the upright outline and stay inside the cell in every weight.
 
 ---
 

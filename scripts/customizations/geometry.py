@@ -67,24 +67,6 @@ def quadratic(p0, p1, p2, t):
     return lerp(lerp(p0, p1, t), lerp(p1, p2, t), t)
 
 
-def cubic(p0, p1, p2, p3, t):
-    """Point and derivative vector at t on the cubic Bézier curve p0..p3."""
-    mt = 1 - t
-    point = (
-        mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0],
-        mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1],
-    )
-    tangent = (
-        3 * mt**2 * (p1[0] - p0[0])
-        + 6 * mt * t * (p2[0] - p1[0])
-        + 3 * t**2 * (p3[0] - p2[0]),
-        3 * mt**2 * (p1[1] - p0[1])
-        + 6 * mt * t * (p2[1] - p1[1])
-        + 3 * t**2 * (p3[1] - p2[1]),
-    )
-    return point, tangent
-
-
 def cubic_to_quadratics(p0, p1, p2, p3, splits=1):
     """Approximate a cubic Bézier as (q1, q2, end) quadratic pairs.
 
