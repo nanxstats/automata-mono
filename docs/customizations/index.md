@@ -21,7 +21,7 @@ Italic's 10-degree angle).
 | `i` `j` | Small dots; gap shrinks from 0.116 em (Thin) to 0.063 em (Bold) | Dots 15% larger, 0.11 em above the stem in every weight, slightly left of center | [`tittles`](lowercase.md#tittles) |
 | `r` | Bare stem; arm curves down into a sheared cut, short of `f`'s hook | Flag at the x-height and foot bar on the baseline, drawn like Roboto's own `i`, and an arm that runs flat into an upright cut, reaching as far as `f`'s hook, as in [IBM Plex Mono](https://github.com/IBM/plex), DM Mono, and Geist Mono | [`slab-r`](lowercase.md#slab-r) |
 | `t` | Stem rises 70% of the way from x-height to cap height (78% in Thin) | Stem rises 86% of the way in every weight, as in JetBrains Mono | [`taller-t`](lowercase.md#taller-t) |
-| `y` | Hooked tail | Straight tail cut flat at the descender, as in JetBrains Mono and DM Mono | [`straight-y`](lowercase.md#straight-y) |
+| `y` | Hooked tail | Straight tail from upstream's tapered junction, parallel to the right edge and cut flat at the descender, as in JetBrains Mono and DM Mono | [`straight-y`](lowercase.md#straight-y) |
 | `G` | Bowl sweeps into a stem that stops above the baseline, as in Source Code Pro | Stem runs straight down to a flat foot, with a spur where the bowl joins it like `d`'s, as in IBM Plex Mono, DM Mono, and Geist Mono | [`spur-g`](uppercase.md#spur-g) |
 | `Q` | Tail leans 40 to 46 degrees, its end cut square to the stroke | Straight tail at 50 degrees, cut flat under the right edge of the bowl, as in JetBrains Mono and DM Mono | [`flat-tail-q`](uppercase.md#flat-tail-q) |
 | `0` | Slashed, like `Ø` | Round dot in the middle of the counter, as in JetBrains Mono, IBM Plex Mono, and Source Code Pro | [`dotted-zero`](digits.md#dotted-zero) |

@@ -50,7 +50,9 @@
 - Current customizations: straight comma, its head 15% wider and raised
   with the period's top, its foot 0.74 of the head (Cyrillic tailed letters
   keep the upstream comma), i/j dots 15% larger at a 0.11 em gap and 0.009
-  em left of the stem center, straight-tail y, t stem at 0.86 of the way
+  em left of the stem center, straight-tail y from upstream's tapered
+  junction (parallel to the right edge, cut flat at the descender), t stem at
+  0.86 of the way
   from x-height to cap height, bracket arms 0.30 of the cell past the stem,
   a straight a stem cut flat at the baseline (ą follows), an @ of d's bowl
   on a straight stem at the weight of m's stems, the bowl 0.78 of the
