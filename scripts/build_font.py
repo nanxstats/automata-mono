@@ -3,8 +3,8 @@
 
 Run with FontForge's Python: fontforge -lang=py -script scripts/build_font.py.
 Applies the glyph customizations to the upstream Roboto Mono TTF, adds Fira
-Code ligatures, and writes the font plus a JSON manifest of what changed.
-Upstream checkouts are only read.
+Code ligatures and JetBrains Mono's box drawing, and writes the font plus a
+JSON manifest of what changed. Upstream checkouts are only read.
 """
 
 import argparse
@@ -15,7 +15,8 @@ from pathlib import Path
 
 import fontforge
 
-from config import STYLES, fira_font, split_style, upstream_font
+from box_drawing import add_box_drawing
+from config import STYLES, fira_font, jetbrains_font, split_style, upstream_font
 from customizations import CUSTOMIZATIONS, Style, apply_customizations
 from fira_ligatures import add_ligatures
 
@@ -29,6 +30,7 @@ def build(args):
         style = Style.from_font(font, args.style, split_style(args.style)[1])
         customizations = apply_customizations(font, style, CUSTOMIZATIONS)
         ligatures = add_ligatures(font, fira, style, args.ligaturizer_dir)
+        box_drawing = add_box_drawing(font, jetbrains_font(args.jetbrains_dir))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(
             prefix=".automata-", dir=args.output.parent
@@ -47,6 +49,7 @@ def build(args):
         "fira": str(fira),
         "customizations": customizations,
         "ligatures": ligatures,
+        "box_drawing": box_drawing,
     }
     args.manifest.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 
@@ -56,6 +59,7 @@ def parse_args():
     parser.add_argument("--style", choices=STYLES, required=True)
     parser.add_argument("--roboto-dir", type=Path, default=Path("RobotoMono"))
     parser.add_argument("--ligaturizer-dir", type=Path, default=Path("Ligaturizer"))
+    parser.add_argument("--jetbrains-dir", type=Path, default=Path("JetBrainsMono"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     return parser.parse_args()

@@ -19,6 +19,10 @@ LIGATURIZER_URL := https://github.com/ToxicFrog/Ligaturizer.git
 LIGATURIZER_REV := c4065187a544a8fab40826fc91db1c6180a2d342
 # Fira Code v3.1, the fonts/fira submodule commit recorded by LIGATURIZER_REV.
 FIRA_REV := e9943d2d631a4558613d7a77c58ed1d3cb790992
+# JetBrains Mono v2.304, which supplies box drawing and block elements.
+JETBRAINS_DIR := JetBrainsMono
+JETBRAINS_URL := https://github.com/JetBrains/JetBrainsMono.git
+JETBRAINS_REV := cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9
 
 BUILD_DIR := build
 OUTPUT_DIR := fonts
@@ -32,13 +36,14 @@ FIRA_WEIGHTS := Light Regular Medium SemiBold
 FIRA_DIR := $(LIGATURIZER_DIR)/fonts/fira
 UPSTREAM_FONTS := $(STYLES:%=$(ROBOTO_DIR)/fonts/ttf/RobotoMono-%.ttf)
 FIRA_FONTS := $(FIRA_WEIGHTS:%=$(FIRA_DIR)/distr/otf/FiraCode-%.otf)
+JETBRAINS_FONT := $(JETBRAINS_DIR)/fonts/ttf/JetBrainsMono-Regular.ttf
 LIGATURIZER_SCRIPTS := $(addprefix $(LIGATURIZER_DIR)/,ligaturize.py ligatures.py char_dict.py)
-BUILD_SCRIPTS := scripts/build_font.py scripts/config.py scripts/fira_ligatures.py \
+BUILD_SCRIPTS := scripts/build_font.py scripts/config.py scripts/fira_ligatures.py scripts/box_drawing.py \
 	$(wildcard scripts/customizations/*.py)
 FINAL_FONTS := $(STYLES:%=$(OUTPUT_DIR)/AutomataMono-%.ttf)
 FONTFORGE_FONTS := $(STYLES:%=$(BUILD_DIR)/AutomataMono-%.fontforge.ttf)
 MANIFESTS := $(STYLES:%=$(BUILD_DIR)/AutomataMono-%.json)
-LICENSES := $(OUTPUT_DIR)/OFL-Roboto-Mono.txt $(OUTPUT_DIR)/OFL-Fira-Code.txt
+LICENSES := $(OUTPUT_DIR)/OFL-Roboto-Mono.txt $(OUTPUT_DIR)/OFL-Fira-Code.txt $(OUTPUT_DIR)/OFL-JetBrains-Mono.txt
 
 # Known FontForge noise: upstream glyph name quirks, Fira Code's name table and
 # DSIG, and Ligaturizer's ignore rules.
@@ -109,21 +114,29 @@ $(LIGATURIZER_DIR)/.git:
 	git -C "$(LIGATURIZER_DIR).tmp" submodule update -q --init --depth 1 fonts/fira
 	mv "$(LIGATURIZER_DIR).tmp" "$(LIGATURIZER_DIR)"
 
+$(JETBRAINS_DIR)/.git:
+	$(call fetch,$(JETBRAINS_DIR),$(JETBRAINS_URL),$(JETBRAINS_REV))
+	mv "$(JETBRAINS_DIR).tmp" "$(JETBRAINS_DIR)"
+
 sources: verify-sources
 
 verify = test "$$(git -C "$(1)" rev-parse HEAD)" = "$(2)" || { \
 	echo "$(1) is not at the pinned revision $(2)." >&2; \
 	echo "Remove $(1) to fetch it again, or update the pin in the Makefile." >&2; exit 1; }
 
-verify-sources: | $(ROBOTO_DIR)/.git $(LIGATURIZER_DIR)/.git
+verify-sources: | $(ROBOTO_DIR)/.git $(LIGATURIZER_DIR)/.git $(JETBRAINS_DIR)/.git
 	@$(call verify,$(ROBOTO_DIR),$(ROBOTO_REV))
 	@$(call verify,$(LIGATURIZER_DIR),$(LIGATURIZER_REV))
 	@$(call verify,$(FIRA_DIR),$(FIRA_REV))
+	@$(call verify,$(JETBRAINS_DIR),$(JETBRAINS_REV))
 
 $(UPSTREAM_FONTS) $(ROBOTO_DIR)/OFL.txt: | $(ROBOTO_DIR)/.git
 	@test -f "$@"
 
 $(FIRA_FONTS) $(LIGATURIZER_SCRIPTS) $(FIRA_DIR)/LICENSE: | $(LIGATURIZER_DIR)/.git
+	@test -f "$@"
+
+$(JETBRAINS_FONT) $(JETBRAINS_DIR)/OFL.txt: | $(JETBRAINS_DIR)/.git
 	@test -f "$@"
 
 $(OUTPUT_DIR):
@@ -135,12 +148,14 @@ $(OUTPUT_DIR):
 # own prerequisite is still running.
 $(FONTFORGE_FONTS) $(MANIFESTS):
 
-# 1. FontForge: glyph customizations and ligatures, plus a manifest of changes.
+# 1. FontForge: glyph customizations, ligatures, and box drawing, plus a
+# manifest of changes.
 $(BUILD_DIR)/AutomataMono-%.fontforge.ttf $(BUILD_DIR)/AutomataMono-%.json: \
-		$(ROBOTO_DIR)/fonts/ttf/RobotoMono-%.ttf $(FIRA_FONTS) $(LIGATURIZER_SCRIPTS) $(BUILD_SCRIPTS) \
-		| verify-sources deps
+		$(ROBOTO_DIR)/fonts/ttf/RobotoMono-%.ttf $(FIRA_FONTS) $(LIGATURIZER_SCRIPTS) $(JETBRAINS_FONT) \
+		$(BUILD_SCRIPTS) | verify-sources deps
 	set -o pipefail; $(FONTFORGE) -quiet -skippyfile -skippyplug -lang=py -script scripts/build_font.py \
 		--style "$*" --roboto-dir "$(ROBOTO_DIR)" --ligaturizer-dir "$(LIGATURIZER_DIR)" \
+		--jetbrains-dir "$(JETBRAINS_DIR)" \
 		--output "$(BUILD_DIR)/AutomataMono-$*.fontforge.ttf" --manifest "$(BUILD_DIR)/AutomataMono-$*.json" \
 		2>&1 | $(FONTFORGE_NOISE)
 
@@ -155,6 +170,9 @@ $(OUTPUT_DIR)/OFL-Roboto-Mono.txt: $(ROBOTO_DIR)/OFL.txt | $(OUTPUT_DIR)
 	cp "$<" "$@"
 
 $(OUTPUT_DIR)/OFL-Fira-Code.txt: $(FIRA_DIR)/LICENSE | $(OUTPUT_DIR)
+	cp "$<" "$@"
+
+$(OUTPUT_DIR)/OFL-JetBrains-Mono.txt: $(JETBRAINS_DIR)/OFL.txt | $(OUTPUT_DIR)
 	cp "$<" "$@"
 
 clean:

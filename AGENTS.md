@@ -3,7 +3,8 @@
 ## Project
 
 - Automata Mono is Roboto Mono (static TTFs, 2048 UPM, 10 styles) with Fira
-  Code ligatures via Ligaturizer and a set of glyph customizations.
+  Code ligatures via Ligaturizer, JetBrains Mono's box drawing and block
+  elements, and a set of glyph customizations.
 - Outputs: `fonts/AutomataMono-<Style>.ttf` and the upstream OFL notices.
   Style names follow upstream; the regular italic is `Italic`.
 - Cell width is 1229 units upright and 1202 italic. Read it from the font;
@@ -28,9 +29,12 @@
   `scripts/finalize.py`, `validate.py`, `proof.py`, and `specimen.py` run
   with `uv run`. `scripts/config.py` is shared and must stay
   standard-library only.
-- Upstream checkouts (`RobotoMono/`, `Ligaturizer/`) are fetched at commits
-  pinned in the `Makefile`. Never modify them. Update a pin deliberately and
-  rebuild from clean.
+- Upstream checkouts (`RobotoMono/`, `Ligaturizer/`, `JetBrainsMono/`) are
+  fetched at commits pinned in the `Makefile`. Never modify them. Update a pin
+  deliberately and rebuild from clean.
+- In FontForge scripts, read curve types from a glyph's `foreground`, never
+  from `font.layers`: repeated `font.layers[...]` access corrupts memory and
+  segfaults later.
 - `STYLES` and `FIRA_WEIGHTS` appear in both the `Makefile` and
   `scripts/config.py`; keep them in sync. The Makefile must work with GNU
   Make 3.81.
@@ -101,14 +105,25 @@
   `smcp` keeps working. Italic ligatures are slanted about the math axis.
   `||` is fitted to Roboto's `|`.
 
+## Box drawing
+
+- U+2500–U+259F come from JetBrains Mono Regular (identical in every
+  JetBrains Mono style) via `scripts/box_drawing.py`: x scaled from its cell
+  to the style's cell, y from its Windows line box to Roboto's. They stay
+  upright in italics. Do not redraw or adjust them.
+- The only change is clamping block elements to the cell, which fixes
+  JetBrains Mono's `▜`. Box drawing lines keep JetBrains Mono's 0.1 em
+  overshoot so vertical lines join at line height 1.5.
+
 ## Release invariants
 
 - With ligatures off, shaping must match Roboto Mono exactly.
 - Keep these as upstream has them:
-  - Vertical metrics and the character map.
+  - Vertical metrics, and the character map apart from U+2500–U+259F.
   - The table set: no GDEF, GPOS, or AAT tables.
 - Every glyph has the cell advance, and every left side bearing equals the
-  outline's xMin.
+  outline's xMin. Only box drawing lines may exceed the Windows ascent or
+  descent.
 - Keep upstream copyright and license notices with the fonts; do not ship
   Roboto's trademark notice.
 
