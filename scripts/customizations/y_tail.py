@@ -27,15 +27,23 @@ class StraightTailY(Customization):
     )
 
     TOLERANCE = 4
+    # Upstream tapers the right stroke from the x-height into the junction so
+    # the join stays optically balanced: the horizontal width at the junction
+    # is 82% to 88% of the top width in Light through Bold (96% to 100% in
+    # Thin). Much narrower would no longer read as the same stroke.
+    MIN_TAIL = 0.75
 
     def redraw(self, font, style):
-        """Extend the right stroke straight down and keep both arms as drawn.
+        """Extend the right stroke straight down from upstream's junction.
 
         The outline is a v whose right stroke runs from the top-right corner
-        down to where the hook starts, and whose left arm's outer edge meets
-        that stroke at a junction. Everything between the junction and the
-        hook start is the tail. It is replaced by a stroke with the
-        top's width, parallel to the right edge, cut flat at the descender.
+        down to where the hook starts, tapering slightly as it descends, and
+        whose left arm's outer edge meets that stroke at a junction just above
+        the baseline. Everything between the junction and the hook start is
+        the tail. It is replaced by a straight stroke cut flat at the
+        descender, with its left edge parallel to the right edge through the
+        junction—preserving Roboto's taper at the join instead of widening the
+        tail back to the arm's top width.
         """
         glyph = font["y"]
         original = single_contour(glyph)
@@ -73,21 +81,26 @@ class StraightTailY(Customization):
             return points[index].x, points[index].y
 
         right_edge = Line(xy(top_right), xy(hook_start))
-        width = abs(points[top_right].x - points[top_inner].x)
-        tail_edge = right_edge.shifted(-width)
-        joint = Line(xy(top_left), xy(junction)).intersection(tail_edge)
-        if not style.descender < joint[1] < top / 2:
+        top_width = abs(points[top_right].x - points[top_inner].x)
+        width = -right_edge.offset(xy(junction))
+        if not self.MIN_TAIL * top_width <= width <= top_width + 1:
+            raise ValueError("Tail width at the junction is out of range")
+        if not 0 <= points[junction].y < top / 2:
             raise ValueError("Tail joins the left arm at an unexpected height")
+        tail_edge = right_edge.shifted(-width)
         foot = style.descender
-        tail = [joint, (tail_edge.x_at(foot), foot), (right_edge.x_at(foot), foot)]
+        foot_points = [
+            rounded((tail_edge.x_at(foot), foot)),
+            rounded((right_edge.x_at(foot), foot)),
+        ]
 
-        # Keep the run from the top-right corner around to the left arm's corner.
+        # Keep the run from the top-right corner around to the junction.
         kept = []
         index = top_right
         while index != junction:
             kept.append(points[index])
             index = (index + step) % count
-        outline = kept + [rounded(point) for point in tail]
+        outline = kept + [points[junction]] + foot_points
         if step < 0:
             outline.reverse()
         replace_contours(glyph, [contour(outline, like=original)])

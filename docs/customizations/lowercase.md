@@ -206,9 +206,9 @@ to a small capital `I`, as it does in those fonts.
 
 A short stem makes `t` read close to `+` and `f` at small sizes (upstream rises
 70% of the way from x-height to cap height in Regular through Bold, and 78% in
-Thin). The stem top moves up to 86% of the way from x-height to cap height—1404
+Thin). The stem top moves up to 86% of the way from x-height to cap height, 1404
 units in every weight, 60 units higher in Regular through Bold and 30 in
-Thin—as in JetBrains Mono. Fira Code is at about 80%.
+Thin, as in JetBrains Mono. Fira Code is at about 80%.
 
 The reference is the cap height because Roboto's ascenders rise above it, so
 `t` stays shorter than the capitals. The crossbar is unchanged. `ŧ`, `ť`, `ţ`,
@@ -229,6 +229,25 @@ and `ț` follow; the apostrophe of `ť` keeps its clearance.
 </div>
 
 The right stroke continues straight to the descender of `p` and `q` and is cut
-flat at the width it has at the x-height, as in JetBrains Mono and DM Mono. The
-arms are unchanged. Accented and Cyrillic forms (`ý` `ŷ` `ÿ` `ỳ` `ỵ` `ỷ` `ỹ`,
-`у` `ў` `ӯ` `ӱ` `ӳ`) follow.
+flat, as in JetBrains Mono and DM Mono. The arms are unchanged.
+
+- **Optical width.** Roboto Mono tapers `y`'s right arm as it descends into the
+  join, from 207 units at the x-height to 177 at the crotch and 170 at the outer
+  junction in Regular, and from 307 to 273 and 262 in Bold, so the crossing does
+  not darken. Continuing the tail at the arm's top width undoes that taper,
+  making the tail bulge wider than the lower arm and pushing the corner up to
+  93 to 109 units above the baseline. Instead, the tail's left edge leaves
+  upstream's junction directly, parallel to the outer right edge, just as
+  [`straight-a`](#straight-a) keeps the bowl junction on `a`. That gives a
+  tail width of 82% to 88% of the top width in Light through Bold (62 units in
+  Thin, 170 in Regular, 223 in Medium, 262 in Bold; 96% to 100% in Thin and
+  Thin Italic, where the hairline arms barely taper), or 0.84 to 0.90 of `n`'s
+  stem perpendicularly.
+- **Junction.** Keeping upstream's corner leaves the intersection low, 2 units
+  above the baseline in Thin, 51 in Regular (4.7% of the x-height), 46 in Bold
+  (4.3%), and up to 62 in Italic, matching the clean, open join of JetBrains
+  Mono (5.5% to 6.2% of the x-height, with vertical join depth 1.07 and 1.04
+  stems in Regular and Bold against 1.09 and 1.05 here).
+
+Accented and Cyrillic forms (`ý` `ŷ` `ÿ` `ỳ` `ỵ` `ỷ` `ỹ`, `у` `ў` `ӯ` `ӱ` `ӳ`)
+follow.
