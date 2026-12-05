@@ -45,6 +45,14 @@ EXCLUDED_LIGATURES = frozenset(
 # Listed by Ligaturizer but absent from the Fira Code revision it pins.
 MISSING_FIRA_LIGATURES = frozenset(("~=",))
 
+# Roboto Mono has no Box Drawing or Block Elements, so text using them falls
+# back to another font, whose cell rarely matches. JetBrains Mono supplies
+# both blocks. Its versions are identical in every style, so one file serves.
+JETBRAINS_FAMILY = "JetBrains Mono"
+BOX_DRAWING = range(0x2500, 0x2580)
+BLOCK_ELEMENTS = range(0x2580, 0x25A0)
+JETBRAINS_CHARACTERS = range(BOX_DRAWING.start, BLOCK_ELEMENTS.stop)
+
 
 def split_style(style):
     """Return (weight, italic) for an upstream style name."""
@@ -74,6 +82,15 @@ def fira_font(ligaturizer_dir, style):
         / "otf"
         / ("FiraCode-" + weight + ".otf")
     )
+
+
+def jetbrains_font(jetbrains_dir):
+    return Path(jetbrains_dir) / "fonts" / "ttf" / "JetBrainsMono-Regular.ttf"
+
+
+def box_glyph_name(code):
+    """Glyph name for a box drawing or block element character."""
+    return f"uni{code:04X}"
 
 
 def output_name(style):

@@ -15,6 +15,7 @@ nav = [
     { "Guide" = [
         "guide/styles.md",
         "guide/ligatures.md",
+        "guide/box-drawing.md",
         "guide/metadata.md",
     ] },
     { "Glyph customizations" = [
@@ -34,6 +35,7 @@ nav = [
         "reference/config.md",
         "reference/build_font.md",
         "reference/fira_ligatures.md",
+        "reference/box_drawing.md",
         "reference/finalize.md",
         "reference/validate.md",
         "reference/proof.md",

@@ -11,12 +11,27 @@ from pathlib import Path
 
 from fontTools.otlLib.maxContextCalc import maxCtxFont
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.O_S_2f_2 import intersectUnicodeRanges
 
-from config import UPSTREAM_FAMILY, URL, VENDOR_ID, VERSION, output_name, style_names
+from config import (
+    JETBRAINS_CHARACTERS,
+    JETBRAINS_FAMILY,
+    UPSTREAM_FAMILY,
+    URL,
+    VENDOR_ID,
+    VERSION,
+    output_name,
+    style_names,
+)
 
 FIRA_COPYRIGHT = (
     "Programming ligatures from Fira Code. "
     "Copyright (c) 2014, The Fira Code Project Authors."
+)
+JETBRAINS_COPYRIGHT = (
+    "Box drawing and block elements from JetBrains Mono. "
+    "Copyright 2020 The JetBrains Mono Project Authors "
+    "(https://github.com/JetBrains/JetBrainsMono)."
 )
 WINDOWS_ENGLISH = (3, 1, 0x409)
 # Names that describe Roboto Mono's publisher rather than this font.
@@ -79,7 +94,7 @@ def sync_side_bearings(font):
             hmtx[name] = (hmtx[name][0], glyph.xMin)
 
 
-def names(style, upstream, fira):
+def names(style, upstream, fira, jetbrains):
     existing = {
         record.nameID: record.toUnicode()
         for record in upstream["name"].names
@@ -91,11 +106,12 @@ def names(style, upstream, fira):
         if key not in DROPPED_NAMES and key not in (1, 2, 4, 6, 16, 17)
     }
     result.update(style_names(style))
-    result[0] = existing[0] + "\n" + FIRA_COPYRIGHT
+    result[0] = "\n".join((existing[0], FIRA_COPYRIGHT, JETBRAINS_COPYRIGHT))
     result[3] = f"{VERSION};{VENDOR_ID};{output_name(style)}"
     result[5] = (
         f"Version {VERSION}; {UPSTREAM_FAMILY} {upstream['head'].fontRevision:.3f}; "
-        f"Fira Code {fira['head'].fontRevision:.3f}"
+        f"Fira Code {fira['head'].fontRevision:.3f}; "
+        f"{JETBRAINS_FAMILY} {jetbrains['head'].fontRevision:.3f}"
     )
     result[11] = URL
     return result
@@ -106,6 +122,7 @@ def finalize(args):
     style = manifest["style"]
     upstream = TTFont(manifest["source"])
     fira = TTFont(manifest["fira"], lazy=True)
+    jetbrains = TTFont(manifest["box_drawing"]["source"], lazy=True)
     font = TTFont(args.input)
 
     drop_synthesized_layout(font, upstream)
@@ -136,10 +153,15 @@ def finalize(args):
     os2 = font["OS/2"]
     os2.achVendID = VENDOR_ID
     os2.usMaxContext = maxCtxFont(font)
+    # Declare the Box Drawing and Block Elements ranges the font now covers.
+    os2.setUnicodeRanges(
+        upstream["OS/2"].getUnicodeRanges()
+        | intersectUnicodeRanges(JETBRAINS_CHARACTERS)
+    )
 
     table = font["name"]
     table.names = []
-    for name_id, value in sorted(names(style, upstream, fira).items()):
+    for name_id, value in sorted(names(style, upstream, fira, jetbrains).items()):
         table.setName(value, name_id, *WINDOWS_ENGLISH)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

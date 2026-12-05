@@ -6,6 +6,8 @@ Writes PNGs to the output directory:
 - small-sizes.png: code at small pixel sizes, unhinted (as on macOS) and with
   TrueType hinting (as on Windows and Linux), magnified without smoothing.
 - ligatures.png: Fira Code ligatures in every style, with calt on and off.
+- box-drawing.png: box drawing and block elements in every style, set solid
+  and at a line height of 1.5, where vertical lines must still join.
 
 Text is shaped with HarfBuzz and rasterized with FreeType.
 """
@@ -15,7 +17,7 @@ from pathlib import Path
 
 import freetype
 import uharfbuzz as hb
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from config import STYLES, output_name, upstream_font
 
@@ -28,6 +30,14 @@ CODE_TEXT = (
     ' return Get($arg, Q, 0xC6, "a@b.io");'
 )
 LIGATURES_TEXT = "-> => != === <= >= |> <| || :: ... /* */ <!-- --> www && ?? ;;"
+BOX_DRAWING_LINES = (
+    "┌──────┬─────┐ ╭────╮ ╔═══╦═══╗ ┏━━━┳━━━┓ ░░▒▒▓▓██",
+    "│ name ┆ u32 │ │ ok │ ║ a ║ b ║ ┃ x ┃ y ┃ ░░▒▒▓▓██",
+    "╞══════╪═════╡ ╰─┬──╯ ╠═══╬═══╣ ┣━━━╋━━━┫ ▁▂▃▄▅▆▇█",
+    "│ a->b ┆ 1   │   ├╴x  ║ c ║ d ║ ┃ z ┃ w ┃ ▏▎▍▌▋▊▉█",
+    "└──────┴─────┘   └╴y  ╚═══╩═══╝ ┗━━━┻━━━┛ ▘▝▀▖▌▞▛▗",
+)
+BOX_DRAWING_LINE_HEIGHT = 1.5
 SMALL_SIZES = (11, 12, 13, 14, 16)
 SMALL_STYLES = ("Regular", "Bold")
 MAGNIFY = 3
@@ -76,6 +86,22 @@ def render(path, text, size, hinted=False, features=None):
             image.paste(255, (x, y), glyph)
         pen += position.x_advance * scale
     return Image.eval(image, lambda value: 255 - value)
+
+
+def render_lines(path, lines, size, line_height=None):
+    """Rasterize lines one below another, `line_height` em apart (default: solid)."""
+    images = [render(path, line, size) for line in lines]
+    pitch = (
+        images[0].height - 2 * PAD if line_height is None else round(line_height * size)
+    )
+    width = max(image.width for image in images)
+    sheet = Image.new("L", (width, pitch * (len(images) - 1) + images[0].height), 255)
+    for index, image in enumerate(images):
+        # Overlay rather than paste: lines that overshoot reach into their neighbors.
+        layer = Image.new("L", sheet.size, 255)
+        layer.paste(image, (0, index * pitch))
+        sheet = ImageChops.darker(sheet, layer)
+    return sheet
 
 
 def stack(rows, gap=PAD):
@@ -139,6 +165,20 @@ def ligatures_sheet(args, styles):
     return stack(rows)
 
 
+def box_drawing_sheet(args, styles):
+    rows = []
+    for style in styles:
+        path = pair(style, args)[1]
+        rows.append((style + " solid", render_lines(path, BOX_DRAWING_LINES, 32)))
+        rows.append(
+            (
+                f"{style} {BOX_DRAWING_LINE_HEIGHT}",
+                render_lines(path, BOX_DRAWING_LINES, 32, BOX_DRAWING_LINE_HEIGHT),
+            )
+        )
+    return stack(rows, gap=2 * PAD)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -158,6 +198,7 @@ def main():
             args, [s for s in styles if s in SMALL_STYLES] or styles[:1]
         ),
         "ligatures.png": ligatures_sheet(args, styles),
+        "box-drawing.png": box_drawing_sheet(args, styles),
     }
     for name, sheet in sheets.items():
         sheet.save(args.output_dir / name)

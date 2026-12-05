@@ -3,7 +3,9 @@
 Automata Mono is a coding font based on
 [Roboto Mono](https://github.com/googlefonts/RobotoMono), with
 [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added by
-[Ligaturizer](https://github.com/ToxicFrog/Ligaturizer) and glyph customizations.
+[Ligaturizer](https://github.com/ToxicFrog/Ligaturizer), box drawing from
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), and glyph
+customizations.
 Ships 10 static TrueType styles from Thin to Bold with matching italics.
 
 ![Automata Mono character set and ligatures](docs/assets/images/specimen-1.png)
@@ -30,6 +32,7 @@ operators with exact Roboto Mono shaping.
 
 - **Redrawn glyphs:** See [Glyph customizations](https://nanx.me/automata-mono/customizations/).
 - **Programming ligatures:** See [Ligatures](https://nanx.me/automata-mono/guide/ligatures/).
+- **Box drawing:** See [Box drawing](https://nanx.me/automata-mono/guide/box-drawing/).
 - **Upstream parity:** See [Metadata and release invariants](https://nanx.me/automata-mono/guide/metadata/).
 
 ## Building
@@ -57,6 +60,7 @@ for full pipeline and contributor details.
 ## License
 
 The fonts are licensed under the SIL Open Font License 1.1
-([LICENSE](LICENSE)). The build copies Roboto Mono's and Fira Code's copyright
-and license notices to `fonts/OFL-Roboto-Mono.txt` and
-`fonts/OFL-Fira-Code.txt`; keep them with any redistributed fonts.
+([LICENSE](LICENSE)). The build copies Roboto Mono's, Fira Code's, and
+JetBrains Mono's copyright and license notices to `fonts/OFL-Roboto-Mono.txt`,
+`fonts/OFL-Fira-Code.txt`, and `fonts/OFL-JetBrains-Mono.txt`; keep them with
+any redistributed fonts.

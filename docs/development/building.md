@@ -39,6 +39,7 @@ Each of the 10 styles passes through three build stages:
 flowchart LR
     U[RobotoMono-Style.ttf] --> FF[1. scripts/build_font.py<br/>FontForge]
     F[FiraCode-Weight.otf] --> FF
+    J[JetBrainsMono-Regular.ttf] --> FF
     FF --> I[build/AutomataMono-Style.fontforge.ttf<br/>+ .json manifest]
     I --> FIN[2. scripts/finalize.py<br/>fontTools under uv]
     FIN --> UH[build/AutomataMono-Style.unhinted.ttf]
@@ -49,14 +50,15 @@ flowchart LR
 1. **[`scripts/build_font.py`](../reference/build_font.md)** runs in FontForge's
    embedded Python (`fontforge -lang=py -script`). It applies the glyph
    customizations to the upstream Roboto Mono TTF, imports the retained Fira
-   Code ligatures, and writes `build/AutomataMono-<Style>.fontforge.ttf` along
-   with a JSON manifest of every glyph it modified.
+   Code ligatures and JetBrains Mono's box drawing and block elements, and
+   writes `build/AutomataMono-<Style>.fontforge.ttf` along with a JSON manifest
+   of every glyph it modified or added.
 2. **[`scripts/finalize.py`](../reference/finalize.md)** runs with `fontTools`
    under `uv`. It strips FontForge artifacts (`GPOS`, `GDEF`, legacy Mac `cmap`
    subtables, old hinting tables), widens `.null` to the cell advance, writes
-   Automata Mono names and metadata, recomputes left side bearings, and
-   restores the italic caret slope and underline position that FontForge
-   rewrites.
+   Automata Mono names and metadata, declares the Box Drawing and Block
+   Elements Unicode ranges, recomputes left side bearings, and restores the
+   italic caret slope and underline position that FontForge rewrites.
 3. **`ttfautohint`** regenerates TrueType hinting and writes the release font
    to `fonts/AutomataMono-<Style>.ttf`.
 
@@ -64,21 +66,24 @@ flowchart LR
 
 Upstream checkouts are fetched shallowly at commits pinned in the `Makefile`.
 An existing checkout at a different commit stops the build. Never modify files
-inside `RobotoMono/` or `Ligaturizer/`; to update an upstream pin, edit the
-commit hash in `Makefile`, run `make clean`, and rebuild with `make`.
+inside `RobotoMono/`, `Ligaturizer/`, or `JetBrainsMono/`; to update an
+upstream pin, edit the commit hash in `Makefile`, run `make clean`, and rebuild
+with `make`.
 
 | Directory | Repository | Pinned commit |
 | --- | --- | --- |
 | `RobotoMono/` | `googlefonts/RobotoMono` | `7bf0b33` |
 | `Ligaturizer/` | `ToxicFrog/Ligaturizer` | `c406518` |
 | `Ligaturizer/fonts/fira/` | Fira Code v3.1 (Ligaturizer submodule) | `e9943d2` |
+| `JetBrainsMono/` | `JetBrains/JetBrainsMono` (v2.304) | `cd5227b` |
 
 ## Python environments and code quality
 
 Two Python runtimes are used:
 
 - **FontForge's embedded Python** executes `scripts/build_font.py`,
-  `scripts/fira_ligatures.py`, and `scripts/customizations/*`. These modules
+  `scripts/fira_ligatures.py`, `scripts/box_drawing.py`, and
+  `scripts/customizations/*`. These modules
   may import only the standard library, `fontforge`, `psMat`, and Ligaturizer's
   data/driver modules.
 - **uv-managed Python** (`>=3.12`, locked in `uv.lock`) executes

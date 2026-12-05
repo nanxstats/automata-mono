@@ -16,4 +16,5 @@ wheels/
 # Upstream checkouts fetched by make sources
 /RobotoMono/
 /Ligaturizer/
+/JetBrainsMono/
 /*.tmp/
