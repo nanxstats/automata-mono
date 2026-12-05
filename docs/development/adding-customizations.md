@@ -59,11 +59,11 @@ Two helper modules cover most outline operations:
   `implied`), and replacing a glyph's foreground layer (`replace_contours`).
 - **[`customizations.geometry`](../reference/customizations.md#customizations.geometry)** -
   Pure-Python plane geometry on `(x, y)` tuples: infinite lines, offsets,
-  distances, line-line and line-quadratic intersections (`Line`), linear,
-  quadratic, and cubic Bézier evaluation and cubic-to-quadratic conversion
-  (`lerp`, `quadratic`, `cubic`, `cubic_to_quadratics`), turn angles (`turn`,
-  `ahead`), and exact quadratic contour bounds and directional extents
-  (`segments`, `bounds`, `extent`).
+  distances, line-line and line-quadratic intersections (`Line`), linear and
+  quadratic Bézier evaluation and cubic-to-quadratic conversion (`lerp`,
+  `quadratic`, `cubic_to_quadratics`), turn angles (`turn`, `ahead`), and exact
+  quadratic contour bounds and directional extents (`segments`, `bounds`,
+  `extent`).
 
 ## Design guidelines
 
