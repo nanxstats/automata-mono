@@ -1,8 +1,7 @@
 # Automata Mono
 
 A coding font based on [Roboto Mono](https://github.com/googlefonts/RobotoMono),
-with [Fira Code](https://github.com/tonsky/FiraCode) programming ligatures added
-by [Ligaturizer](https://github.com/ToxicFrog/Ligaturizer), box drawing from
+with programming ligatures and box drawing from
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), and glyph
 customizations across 10 static styles.
 
@@ -27,5 +26,5 @@ other terminal output.
 ## License
 
 Automata Mono is licensed under the SIL Open Font License 1.1 (`LICENSE`).
-Redistributions must retain `fonts/OFL-Roboto-Mono.txt`,
-`fonts/OFL-Fira-Code.txt`, and `fonts/OFL-JetBrains-Mono.txt`.
+Redistributions must retain `fonts/OFL-Roboto-Mono.txt` and
+`fonts/OFL-JetBrains-Mono.txt`.

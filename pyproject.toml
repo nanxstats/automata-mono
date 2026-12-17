@@ -1,7 +1,7 @@
 [project]
 name = "automata-mono"
 version = "0.1.0"
-description = "Roboto Mono with Fira Code ligatures and refined glyphs"
+description = "Roboto Mono with JetBrains Mono ligatures and refined glyphs"
 requires-python = ">=3.12"
 dependencies = [
     "fonttools>=4.68.0",

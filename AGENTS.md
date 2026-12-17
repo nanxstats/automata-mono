@@ -2,9 +2,9 @@
 
 ## Project
 
-- Automata Mono is Roboto Mono (static TTFs, 2048 UPM, 10 styles) with Fira
-  Code ligatures via Ligaturizer, JetBrains Mono's box drawing and block
-  elements, and a set of glyph customizations.
+- Automata Mono is Roboto Mono (static TTFs, 2048 UPM, 10 styles) with
+  JetBrains Mono's programming ligatures, box drawing, and block elements, and
+  a set of glyph customizations.
 - Outputs: `fonts/AutomataMono-<Style>.ttf` and the upstream OFL notices.
   Style names follow upstream; the regular italic is `Italic`.
 - Cell width is 1229 units upright and 1202 italic. Read it from the font;
@@ -25,17 +25,17 @@
 - After any Python change, run `uv run --locked ruff format` and
   `uv run --locked ruff check`; both must be clean.
 - `scripts/build_font.py` runs in FontForge's Python (`fontforge -script`):
-  standard library, `fontforge`, `psMat`, and Ligaturizer only.
+  standard library, `fontforge`, and `psMat` only.
   `scripts/finalize.py`, `validate.py`, `proof.py`, and `specimen.py` run
   with `uv run`. `scripts/config.py` is shared and must stay
   standard-library only.
-- Upstream checkouts (`RobotoMono/`, `Ligaturizer/`, `JetBrainsMono/`) are
+- Upstream checkouts (`RobotoMono/`, `JetBrainsMono/`) are
   fetched at commits pinned in the `Makefile`. Never modify them. Update a pin
   deliberately and rebuild from clean.
 - In FontForge scripts, read curve types from a glyph's `foreground`, never
   from `font.layers`: repeated `font.layers[...]` access corrupts memory and
   segfaults later.
-- `STYLES` and `FIRA_WEIGHTS` appear in both the `Makefile` and
+- `STYLES` and `JETBRAINS_WEIGHTS` appear in both the `Makefile` and
   `scripts/config.py`; keep them in sync. The Makefile must work with GNU
   Make 3.81.
 - Python dependencies are managed with uv (`uv add`, `uv sync`; commands
@@ -96,11 +96,19 @@
 
 ## Ligatures
 
-- Keep the exclusions: `&&`, `~@`, `\/`, `.?`, `?:`, `?=`, `?.`, `??`, `;;`,
-  `/\`, `www`. Fira Code v3.1 lacks `~=`.
-- Ligatures come from the Fira Code weight with the closest operator stroke
-  (Bold uses SemiBold; Thin uses Light). Use Ligaturizer's
-  `LigatureCreator`; do not patch Ligaturizer.
+- Ligatures come from JetBrains Mono, whose diagonal strokes end in flat cuts
+  like Roboto's, via `scripts/ligatures.py`. Copy decomposed outlines, never
+  paste: FontForge would link components such as `::`'s colons to Roboto's
+  glyphs. x is scaled to the cell and y by the ratio of the ems.
+- Each style uses the JetBrains Mono weight whose operator strokes fall
+  between Roboto's operators and its letter stems, or come closest (Light
+  uses ExtraLight, Medium SemiBold).
+- `LIGATURES` in `scripts/config.py` is the set in priority order: longest
+  first, then list order where two overlap. Keep the exclusions: `&&`, `~@`,
+  `\/`, `.?`, `?:`, `?=`, `?.`, `??`, `;;`, `/\`.
+- Each ligature is one chaining lookup whose rule replaces the whole sequence
+  with `LIG` spacers and the ligature glyph, so an overlap never leaves a
+  blank spacer. Runs of its first or last character stay plain.
 - `calt` is registered only under the font's own script systems, so that
   `smcp` keeps working. Italic ligatures are slanted about the math axis.
   `||` is fitted to Roboto's `|`.

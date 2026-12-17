@@ -2,12 +2,13 @@
 """Validate the built fonts against their upstream and donor fonts (run with uv).
 
 Checks tables and metadata, that only declared glyphs differ from Roboto Mono,
-Fira Code ligature and JetBrains Mono box drawing outlines, and real HarfBuzz
-shaping with and without ligatures.
+JetBrains Mono ligature and box drawing outlines, and real HarfBuzz (and, on
+macOS, CoreText) shaping with and without ligatures.
 """
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.filterPen import FilterPen
+from fontTools.pens.perimeterPen import PerimeterPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -24,9 +26,11 @@ from config import (
     BLOCK_ELEMENTS,
     BOX_DRAWING,
     EXCLUDED_LIGATURES,
+    FITTED_LIGATURES,
     JETBRAINS_CHARACTERS,
     JETBRAINS_FAMILY,
-    MISSING_FIRA_LIGATURES,
+    LIGATURE_SPACER,
+    LIGATURES,
     STYLES,
     UPSTREAM_FAMILY,
     UPSTREAM_POSTSCRIPT_FAMILY,
@@ -34,7 +38,7 @@ from config import (
     VENDOR_ID,
     VERSION,
     box_glyph_name,
-    load_ligature_specs,
+    ligature_glyph_name,
     output_name,
     style_names,
     upstream_font,
@@ -152,10 +156,18 @@ def bounds(glyphs, name, transform=None):
     return pen.bounds
 
 
-def area(glyphs, name):
+def area(glyphs, name, transform=None):
     pen = AreaPen(glyphs)
-    glyphs[name].draw(pen)
+    glyphs[name].draw(TransformPen(pen, transform) if transform else pen)
     return abs(pen.value)
+
+
+def ligature_glyphs(cmap):
+    """Ligature text to glyph name, named from the characters' glyphs."""
+    return {
+        text: ligature_glyph_name(cmap[ord(char)] for char in text)
+        for text in LIGATURES
+    }
 
 
 def validate_tables(font, upstream):
@@ -255,9 +267,7 @@ def validate_names(font, style, upstream):
             f"Incorrect name ID {key}: {records.get(key)!r}",
         )
     require(
-        records[0].startswith(upstream_records[0])
-        and "Fira Code" in records[0]
-        and JETBRAINS_FAMILY in records[0],
+        records[0].startswith(upstream_records[0]) and JETBRAINS_FAMILY in records[0],
         "Incorrect copyright",
     )
     require(
@@ -280,14 +290,14 @@ def validate_glyphs(font, upstream, manifest, cell):
         set(upstream.getGlyphOrder()) <= set(font.getGlyphOrder()),
         "Lost upstream glyphs",
     )
-    require(
-        all(
-            name == ".null" or name in BOX_NAMES or name.startswith(("lig.", "CR."))
-            for name in added
-        ),
-        f"Unexpected new glyphs: {sorted(added)[:5]}",
+    expected = (
+        BOX_NAMES | {LIGATURE_SPACER} | set(manifest["ligatures"]["glyphs"].values())
     )
-    require(added >= BOX_NAMES, "Box drawing glyphs missing")
+    require(
+        added - {".null"} == expected,
+        f"New glyphs differ: unexpected {sorted(added - expected - {'.null'})[:5]}, "
+        f"missing {sorted(expected - added)[:5]}",
+    )
     upstream_cmap = upstream.getBestCmap()
     require(
         not upstream_cmap.keys() & set(JETBRAINS_CHARACTERS),
@@ -327,22 +337,46 @@ def validate_glyphs(font, upstream, manifest, cell):
     return changed
 
 
-def validate_ligature_outlines(font, fira, shaper, specs, transforms):
-    glyphs, donor = font.getGlyphSet(), fira.getGlyphSet()
-    em_scale = font["head"].unitsPerEm / fira["head"].unitsPerEm
-    cell = font["hmtx"]["space"][0]
-    for text, (a, b, c, d, e, f) in transforms.items():
-        name = specs[text]["firacode_ligature_name"]
-        ligature = shaper.shape(text)[0][-1]
-        # Ligaturizer changes Fira's em first, rounding the advance, then fits the cell.
-        x_scale = em_scale * cell / round(em_scale * donor[name].width)
-        expected = bounds(
-            donor, name, (a * x_scale, b * x_scale, c * em_scale, d * em_scale, e, f)
-        )
-        actual = bounds(glyphs, ligature)
+def validate_ligature_outlines(font, jetbrains, ligatures):
+    """Ligature outlines are JetBrains Mono's, decomposed and fitted as recorded.
+
+    The recorded transforms scale x to the cell and y by the ratio of the ems,
+    or fit y to a glyph's height, then slant with the font.
+    """
+    glyphs, donor = font.getGlyphSet(), jetbrains.getGlyphSet()
+    cmap = font.getBestCmap()
+    x_scale = font["hmtx"]["space"][0] / jetbrains["hmtx"]["space"][0]
+    em_scale = font["head"].unitsPerEm / jetbrains["head"].unitsPerEm
+    slant = math.tan(math.radians(-font["post"].italicAngle))
+    for text, name in ligatures["glyphs"].items():
+        transform = xx, xy, yx, yy, _, _ = tuple(ligatures["transforms"][text])
+        actual = bounds(glyphs, name)
+        if text in FITTED_LIGATURES:
+            target = bounds(glyphs, cmap[ord(FITTED_LIGATURES[text])])
+            fitted = all(abs(actual[i] - target[i]) <= 1 for i in (1, 3))
+        else:
+            fitted = math.isclose(yy, em_scale)
         require(
-            all(abs(p - q) <= 3 for p, q in zip(actual, expected, strict=True)),
-            f"Ligature outline does not match Fira Code: {text!r} ({ligature})",
+            fitted
+            and math.isclose(xx, x_scale)
+            and xy == 0
+            and math.isclose(yx, slant * yy, abs_tol=1e-9),
+            f"Ligature not fitted to the cell: {text!r} ({name})",
+        )
+        require(
+            all(
+                abs(p - q) <= 1
+                for p, q in zip(actual, bounds(donor, name, transform), strict=True)
+            ),
+            f"Ligature outline does not match {JETBRAINS_FAMILY}: {text!r} ({name})",
+        )
+        # Rounding each point to whole units moves an edge by at most half a unit.
+        perimeter = PerimeterPen(glyphs)
+        glyphs[name].draw(perimeter)
+        require(
+            abs(area(glyphs, name) - area(donor, name, transform))
+            <= perimeter.value / 2,
+            f"Ligature area does not match {JETBRAINS_FAMILY}: {text!r} ({name})",
         )
 
 
@@ -452,14 +486,12 @@ def coretext_shaper(path):
     return shaper
 
 
-def validate_ligatures(shaper, texts, names, cell, script=None, language=None):
+def validate_ligatures(shaper, ligatures, names, cell, script=None, language=None):
     where = f"{shaper.name} {script}/{language}"
-    for text in texts:
+    for text, ligature in ligatures.items():
         glyphs, positions = shaper.shape(text, script=script, language=language)
         require(
-            len(glyphs) == len(text)
-            and glyphs[-1].startswith("lig.")
-            and all(name.startswith("CR.") for name in glyphs[:-1]),
+            glyphs == [LIGATURE_SPACER] * (len(text) - 1) + [ligature],
             f"Ligature failed for {text!r} ({where}): {glyphs}",
         )
         # As inside a table cell, e.g. `│ a -> b ┆`.
@@ -487,6 +519,60 @@ def validate_ligatures(shaper, texts, names, cell, script=None, language=None):
         )
 
 
+def expected_ligatures(text, ligatures, names):
+    """The glyphs calt should give `text`.
+
+    Each ligature, in LIGATURES order, takes every occurrence from left to
+    right that is not inside or at the start of a longer run of its first or
+    last character.
+    """
+    glyphs = list(text)
+    for sequence, ligature in ligatures.items():
+        if sequence not in text:
+            continue
+        length, index = len(sequence), 0
+        while index < len(glyphs):
+            window = glyphs[index : index + length + 1]
+            in_run = (index and glyphs[index - 1] == sequence[0]) or window == [
+                *sequence,
+                sequence[-1],
+            ]
+            if window[:length] == list(sequence) and not in_run:
+                spacers = [LIGATURE_SPACER] * (length - 1)
+                glyphs[index : index + length] = [*spacers, ligature]
+                index += length
+            else:
+                index += 1
+    return [names.get(glyph, glyph) for glyph in glyphs]
+
+
+def overlapping_texts():
+    """Every two ligatures in a row, and overlapped where one ends as the other
+    starts: where their order decides the result."""
+    texts = set()
+    for first in LIGATURES:
+        for second in LIGATURES:
+            texts.add(first + second)
+            for overlap in range(1, min(len(first), len(second))):
+                if first[-overlap:] == second[:overlap]:
+                    texts.add(first + second[overlap:])
+    return sorted(texts)
+
+
+def validate_precedence(shaper, expected):
+    """Ligatures that meet or overlap resolve by length, then LIGATURES order.
+
+    The expected glyphs never leave a spacer without its ligature, which would
+    hide the characters it replaced.
+    """
+    for text, glyphs in expected.items():
+        actual = shaper.shape(text)[0]
+        require(
+            actual == glyphs,
+            f"Ligatures resolve {text!r} as {actual} ({shaper.name}), not {glyphs}",
+        )
+
+
 def validate_box_shaping(shaper, cell):
     """Every box drawing character shapes to its glyph in one cell, calt or not."""
     for features in ({}, {"calt": False}):
@@ -499,12 +585,16 @@ def validate_box_shaping(shaper, cell):
             )
 
 
-def validate_shaping(shaper, reference, coretext, texts, cell, cmap):
+def validate_shaping(shaper, reference, coretext, ligatures, cell, cmap):
     names = {chr(code): name for code, name in cmap.items()}
     names.update({chr(code): box_glyph_name(code) for code in JETBRAINS_CHARACTERS})
     plain = {"calt": False}
+    expected = {
+        text: expected_ligatures(text, ligatures, names) for text in overlapping_texts()
+    }
+    validate_precedence(shaper, expected)
     for script, language in SYSTEMS:
-        validate_ligatures(shaper, texts, names, cell, script, language)
+        validate_ligatures(shaper, ligatures, names, cell, script, language)
         smcp = shaper.shape("ai", {"smcp": True}, script, language)[0]
         require(
             smcp == ["A.smcp", "I.smcp"],
@@ -512,7 +602,8 @@ def validate_shaping(shaper, reference, coretext, texts, cell, cmap):
         )
     validate_box_shaping(shaper, cell)
     if coretext:
-        validate_ligatures(coretext, texts, names, cell)
+        validate_ligatures(coretext, ligatures, names, cell)
+        validate_precedence(coretext, expected)
         validate_box_shaping(coretext, cell)
     # Without ligatures, every character and sample shapes exactly like Roboto Mono.
     corpus = [chr(code) for code in cmap if code >= 0x20] + list(SAMPLES)
@@ -531,33 +622,42 @@ def validate_shaping(shaper, reference, coretext, texts, cell, cmap):
         )
 
 
-def validate_style(args, style, specs):
+def validate_style(args, style):
     name = output_name(style)
     path = args.output_dir / (name + ".ttf")
     manifest = json.loads((args.build_dir / (name + ".json")).read_text())
     source_path = upstream_font(args.roboto_dir, style)
-    font, upstream, fira = TTFont(path), TTFont(source_path), TTFont(manifest["fira"])
+    font, upstream = TTFont(path), TTFont(source_path)
     cell = upstream["hmtx"]["space"][0]
-    texts = sorted(specs.keys() - MISSING_FIRA_LIGATURES)
+    cmap = upstream.getBestCmap()
+    ligatures = manifest["ligatures"]
     require(
-        sorted(manifest["ligatures"]) == texts,
+        ligatures["glyphs"] == ligature_glyphs(cmap)
+        and list(ligatures["glyphs"]) == list(LIGATURES)
+        and ligatures["spacer"] == LIGATURE_SPACER,
         "Manifest ligatures differ from the expected set",
+    )
+    require(not EXCLUDED_LIGATURES & set(LIGATURES), "An excluded ligature is listed")
+    require(
+        [len(text) for text in LIGATURES]
+        == sorted((len(text) for text in LIGATURES), reverse=True),
+        "LIGATURES is not ordered longest first",
     )
     validate_tables(font, upstream)
     validate_names(font, style, upstream)
     changed = validate_glyphs(font, upstream, manifest, cell)
-    shaper = Shaper(path)
-    validate_ligature_outlines(font, fira, shaper, specs, manifest["ligatures"])
+    validate_ligature_outlines(font, TTFont(ligatures["source"]), ligatures)
     box_drawing = manifest["box_drawing"]
     validate_box_drawing(font, TTFont(box_drawing["source"]), box_drawing)
+    shaper = Shaper(path)
     coretext = coretext_shaper(path)
     validate_shaping(
-        shaper, Shaper(source_path), coretext, texts, cell, upstream.getBestCmap()
+        shaper, Shaper(source_path), coretext, ligatures["glyphs"], cell, cmap
     )
     customizations = ", ".join(entry["name"] for entry in manifest["customizations"])
     shapers = "HarfBuzz and CoreText" if coretext else "HarfBuzz"
     print(
-        f"PASS {path.name}: {len(texts)} ligatures, "
+        f"PASS {path.name}: {len(LIGATURES)} ligatures, "
         f"{len(EXCLUDED_LIGATURES)} exclusions, "
         f"{len(changed)} glyphs changed by {customizations}, "
         f"{len(JETBRAINS_CHARACTERS)} box drawing glyphs; shaped with {shapers}"
@@ -567,18 +667,16 @@ def validate_style(args, style, specs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roboto-dir", type=Path, default=Path("RobotoMono"))
-    parser.add_argument("--ligaturizer-dir", type=Path, default=Path("Ligaturizer"))
     parser.add_argument("--build-dir", type=Path, default=Path("build"))
     parser.add_argument("--output-dir", type=Path, default=Path("fonts"))
     parser.add_argument(
         "--style", choices=STYLES, action="append", help="default: all styles"
     )
     args = parser.parse_args()
-    specs = load_ligature_specs(args.ligaturizer_dir)
     failures = 0
     for style in args.style or STYLES:
         try:
-            validate_style(args, style, specs)
+            validate_style(args, style)
         except ValidationError as error:
             failures += 1
             print(f"FAIL {style}: {error}", file=sys.stderr)

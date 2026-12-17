@@ -5,7 +5,7 @@ Writes PNGs to the output directory:
 - glyphs.png: the redrawn glyphs in every style, upstream above, ours below.
 - small-sizes.png: code at small pixel sizes, unhinted (as on macOS) and with
   TrueType hinting (as on Windows and Linux), magnified without smoothing.
-- ligatures.png: Fira Code ligatures in every style, with calt on and off.
+- ligatures.png: programming ligatures in every style, with calt on and off.
 - box-drawing.png: box drawing and block elements in every style, set solid
   and at a line height of 1.5, where vertical lines must still join.
 
@@ -29,7 +29,10 @@ CODE_TEXT = (
     "for (int i = 0; i < j; i++) { a[i] = !ok ? fix(t, y) % 196 : 0; }"
     ' return Get($arg, Q, 0xC6, "a@b.io");'
 )
-LIGATURES_TEXT = "-> => != === <= >= |> <| || :: ... /* */ <!-- --> www && ?? ;;"
+LIGATURES_TEXT = (
+    "-> <- <<- >>- => ==> <== != =/= <= >= // /= |> <| || :: ... /* */ <!-- -->"
+    " && ?? ;;"
+)
 BOX_DRAWING_LINES = (
     "┌──────┬─────┐ ╭────╮ ╔═══╦═══╗ ┏━━━┳━━━┓ ░░▒▒▓▓██",
     "│ name ┆ u32 │ │ ok │ ║ a ║ b ║ ┃ x ┃ y ┃ ░░▒▒▓▓██",

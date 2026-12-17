@@ -11,10 +11,10 @@ while fixing metadata and regenerating hinting for the modified outlines.
   four-style family (name IDs 1, 2, 4, 6), while Thin, Light, and Medium also
   set typographic family/subfamily records (name IDs 16 and 17).
   - Roboto Mono's trademark notice (name ID 7) is dropped.
-  - Fira Code's and JetBrains Mono's copyright notices are appended to Roboto
-    Mono's copyright record (name ID 0).
+  - JetBrains Mono's copyright notice is appended to Roboto Mono's copyright
+    record (name ID 0).
   - The version string (name ID 5) records the Automata Mono version alongside
-    the upstream Roboto Mono, Fira Code, and JetBrains Mono revisions.
+    the upstream Roboto Mono and JetBrains Mono revisions.
   - Name records use Windows English (`platformID=3, platEncID=1, langID=0x409`)
     only; legacy Mac `cmap` subtables added by FontForge are removed.
 - **Monospace flag.** `post.isFixedPitch` is set to `1`. Upstream leaves this
@@ -50,9 +50,8 @@ Every compiled font is verified against these invariants by
   bearing equals its outline's `xMin`, and no outline exceeds `OS/2.usWinAscent`
   or `OS/2.usWinDescent` except Box Drawing lines, which overshoot the line box
   by design and are checked against JetBrains Mono instead.
-- **Box drawing.** Every box drawing and block element outline is JetBrains
-  Mono's under the recorded fit, block elements stay inside the cell, and
-  vertical lines join at a line height of 1.5.
-- **Licensing.** Upstream copyright and OFL notices (`OFL-Roboto-Mono.txt`,
-  `OFL-Fira-Code.txt`, and `OFL-JetBrains-Mono.txt`) ship alongside the
-  compiled TTFs in `fonts/`.
+- **Ligatures and box drawing.** Every ligature, box drawing, and block
+  element outline is JetBrains Mono's under the recorded fit, block elements
+  stay inside the cell, and vertical lines join at a line height of 1.5.
+- **Licensing.** Upstream copyright and OFL notices (`OFL-Roboto-Mono.txt` and
+  `OFL-JetBrains-Mono.txt`) ship alongside the compiled TTFs in `fonts/`.
