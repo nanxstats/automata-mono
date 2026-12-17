@@ -24,12 +24,8 @@ from config import (
     style_names,
 )
 
-FIRA_COPYRIGHT = (
-    "Programming ligatures from Fira Code. "
-    "Copyright (c) 2014, The Fira Code Project Authors."
-)
 JETBRAINS_COPYRIGHT = (
-    "Box drawing and block elements from JetBrains Mono. "
+    "Programming ligatures, box drawing, and block elements from JetBrains Mono. "
     "Copyright 2020 The JetBrains Mono Project Authors "
     "(https://github.com/JetBrains/JetBrainsMono)."
 )
@@ -42,9 +38,9 @@ def drop_synthesized_layout(font, upstream):
     """Remove the GDEF and GPOS tables FontForge writes for a font without them.
 
     Upstream has neither. FontForge's GPOS has no lookups, and its GDEF only
-    classifies Ligaturizer's spacer glyphs as base glyphs. Such a GDEF would
-    stop HarfBuzz from deriving mark classes from Unicode, changing how
-    combining marks shape, so anything more than that is an error.
+    classifies the added ligature and spacer glyphs as base glyphs. Such a
+    GDEF would stop HarfBuzz from deriving mark classes from Unicode, changing
+    how combining marks shape, so anything more than that is an error.
     """
     added = set(font.getGlyphOrder()) - set(upstream.getGlyphOrder())
     if "GPOS" in font and "GPOS" not in upstream:
@@ -94,7 +90,7 @@ def sync_side_bearings(font):
             hmtx[name] = (hmtx[name][0], glyph.xMin)
 
 
-def names(style, upstream, fira, jetbrains):
+def names(style, upstream, jetbrains):
     existing = {
         record.nameID: record.toUnicode()
         for record in upstream["name"].names
@@ -106,11 +102,10 @@ def names(style, upstream, fira, jetbrains):
         if key not in DROPPED_NAMES and key not in (1, 2, 4, 6, 16, 17)
     }
     result.update(style_names(style))
-    result[0] = "\n".join((existing[0], FIRA_COPYRIGHT, JETBRAINS_COPYRIGHT))
+    result[0] = "\n".join((existing[0], JETBRAINS_COPYRIGHT))
     result[3] = f"{VERSION};{VENDOR_ID};{output_name(style)}"
     result[5] = (
         f"Version {VERSION}; {UPSTREAM_FAMILY} {upstream['head'].fontRevision:.3f}; "
-        f"Fira Code {fira['head'].fontRevision:.3f}; "
         f"{JETBRAINS_FAMILY} {jetbrains['head'].fontRevision:.3f}"
     )
     result[11] = URL
@@ -121,8 +116,13 @@ def finalize(args):
     manifest = json.loads(args.manifest.read_text())
     style = manifest["style"]
     upstream = TTFont(manifest["source"])
-    fira = TTFont(manifest["fira"], lazy=True)
     jetbrains = TTFont(manifest["box_drawing"]["source"], lazy=True)
+    revisions = {
+        TTFont(manifest[key]["source"], lazy=True)["head"].fontRevision
+        for key in ("ligatures", "box_drawing")
+    }
+    if len(revisions) != 1:
+        raise ValueError(f"{JETBRAINS_FAMILY} donors differ in revision: {revisions}")
     font = TTFont(args.input)
 
     drop_synthesized_layout(font, upstream)
@@ -161,7 +161,7 @@ def finalize(args):
 
     table = font["name"]
     table.names = []
-    for name_id, value in sorted(names(style, upstream, fira, jetbrains).items()):
+    for name_id, value in sorted(names(style, upstream, jetbrains).items()):
         table.setName(value, name_id, *WINDOWS_ENGLISH)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

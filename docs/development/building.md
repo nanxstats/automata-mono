@@ -38,8 +38,7 @@ Each of the 10 styles passes through three build stages:
 ```mermaid
 flowchart LR
     U[RobotoMono-Style.ttf] --> FF[1. scripts/build_font.py<br/>FontForge]
-    F[FiraCode-Weight.otf] --> FF
-    J[JetBrainsMono-Regular.ttf] --> FF
+    J[JetBrainsMono-Weight.ttf] --> FF
     FF --> I[build/AutomataMono-Style.fontforge.ttf<br/>+ .json manifest]
     I --> FIN[2. scripts/finalize.py<br/>fontTools under uv]
     FIN --> UH[build/AutomataMono-Style.unhinted.ttf]
@@ -49,8 +48,9 @@ flowchart LR
 
 1. **[`scripts/build_font.py`](../reference/build_font.md)** runs in FontForge's
    embedded Python (`fontforge -lang=py -script`). It applies the glyph
-   customizations to the upstream Roboto Mono TTF, imports the retained Fira
-   Code ligatures and JetBrains Mono's box drawing and block elements, and
+   customizations to the upstream Roboto Mono TTF, imports JetBrains Mono's
+   ligatures (from the weight matched to the style) and its box drawing and
+   block elements (from Regular), registers the ligatures' `calt` lookups, and
    writes `build/AutomataMono-<Style>.fontforge.ttf` along with a JSON manifest
    of every glyph it modified or added.
 2. **[`scripts/finalize.py`](../reference/finalize.md)** runs with `fontTools`
@@ -66,26 +66,26 @@ flowchart LR
 
 Upstream checkouts are fetched shallowly at commits pinned in the `Makefile`.
 An existing checkout at a different commit stops the build. Never modify files
-inside `RobotoMono/`, `Ligaturizer/`, or `JetBrainsMono/`; to update an
+inside `RobotoMono/` or `JetBrainsMono/`; to update an
 upstream pin, edit the commit hash in `Makefile`, run `make clean`, and rebuild
 with `make`.
 
 | Directory | Repository | Pinned commit |
 | --- | --- | --- |
 | `RobotoMono/` | `googlefonts/RobotoMono` | `7bf0b33` |
-| `Ligaturizer/` | `ToxicFrog/Ligaturizer` | `c406518` |
-| `Ligaturizer/fonts/fira/` | Fira Code v3.1 (Ligaturizer submodule) | `e9943d2` |
 | `JetBrainsMono/` | `JetBrains/JetBrainsMono` (v2.304) | `cd5227b` |
+
+Earlier versions also fetched Ligaturizer and Fira Code into `Ligaturizer/`,
+which the build no longer uses; remove it.
 
 ## Python environments and code quality
 
 Two Python runtimes are used:
 
 - **FontForge's embedded Python** executes `scripts/build_font.py`,
-  `scripts/fira_ligatures.py`, `scripts/box_drawing.py`, and
-  `scripts/customizations/*`. These modules
-  may import only the standard library, `fontforge`, `psMat`, and Ligaturizer's
-  data/driver modules.
+  `scripts/ligatures.py`, `scripts/box_drawing.py`, and
+  `scripts/customizations/*`. These modules may import only the standard
+  library, `fontforge`, and `psMat`.
 - **uv-managed Python** (`>=3.12`, locked in `uv.lock`) executes
   `scripts/finalize.py`, `scripts/validate.py`, `scripts/proof.py`,
   `scripts/specimen.py`, and the dev tools (`ruff`, `zensical`,
@@ -93,7 +93,7 @@ Two Python runtimes are used:
   cooldown (`exclude-newer = "7 days"`).
 - **[`scripts/config.py`](../reference/config.md)** is imported by both
   environments and must remain standard-library only. Keep `STYLES` and
-  `FIRA_WEIGHTS` in sync with the `Makefile`.
+  `JETBRAINS_WEIGHTS` in sync with the `Makefile`.
 
 After any Python change, format and lint with Ruff:
 

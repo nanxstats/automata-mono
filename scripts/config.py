@@ -4,7 +4,6 @@ Standard library only: FontForge's embedded Python and the uv environment
 both import this module.
 """
 
-import sys
 from pathlib import Path
 
 FAMILY = "Automata Mono"
@@ -24,31 +23,67 @@ STYLES = tuple(
     for italic in (False, True)
 )
 
-# Fira Code weight that supplies each style's ligatures. Roboto Mono draws its
-# operators lighter than its letters, so match operator strokes (hyphen
-# thickness at 2048 UPM): Roboto Light 103 / Regular 152 / Medium 194 /
-# Bold 225 against Fira Light 122 / Regular 153 / Medium 193 / SemiBold 221.
-# Fira Code has nothing near Roboto Thin (54), so Thin uses Light unchanged.
-FIRA_WEIGHTS = {
-    "Thin": "Light",
-    "Light": "Light",
+# JetBrains Mono supplies the programming ligatures, and box drawing and block
+# elements (see below). Its ligatures are drawn for a cell of Roboto Mono's
+# width, at the height of Roboto Mono's +, and cut the ends of diagonal strokes
+# flat as Roboto Mono does.
+JETBRAINS_FAMILY = "JetBrains Mono"
+
+# JetBrains Mono weight that supplies each style's ligatures. Roboto Mono draws
+# its operators lighter than its letters (0.82 to 0.99 of n's stem, against
+# about 0.95 in every JetBrains Mono weight), so each style takes the weight
+# whose operator strokes (- = + | ! < /) fall between Roboto Mono's operators
+# and its letter stems, or come closest: as heavy as the operators a ligature
+# replaces, and no heavier than the letters around it. JetBrains Mono Thin, the
+# lightest, is still 1.8 times as heavy as Roboto Mono Thin's operators.
+JETBRAINS_WEIGHTS = {
+    "Thin": "Thin",
+    "Light": "ExtraLight",
     "Regular": "Regular",
-    "Medium": "Medium",
-    "Bold": "SemiBold",
+    "Medium": "SemiBold",
+    "Bold": "Bold",
 }
 
-# Fira Code ligatures that are deliberately left out: Ergonomic Mono's set,
-# plus www, whose condensed letters do not match Roboto Mono's lowercase.
-EXCLUDED_LIGATURES = frozenset(
-    ("&&", "~@", "\\/", ".?", "?:", "?=", "?.", "??", ";;", "/\\", "www")
+# Programming ligatures, in the order calt tries them: longer sequences first,
+# so that === is not read as == followed by =. Where two sequences of the same
+# length overlap, the earlier one wins: != then > in !=>. This is the set and
+# order Automata Mono had with Fira Code ligatures, less the six that JetBrains
+# Mono does not draw (%% ** .- !!. ..= <<->>).
+# fmt: off
+LIGATURES = (
+    # Four characters
+    "####", "<!--", "<==>", "<|||", "|||>",
+    # Three
+    "_|_", "///", "/==", "+++", "...", "..<", "#_(", "###", "</>", "<+>", "<<<", "<<-",
+    "<<=", "<-<", "<--", "<->", "<-|", "<=<", "<=>", "<==", "<=|", "<$>", "<|>", "<||",
+    "<*>", "<~>", "<~~", "-<<", "---", "-->", "->>", ">->", ">>-", ">>>", ">>=", ">=>",
+    "!==", "=/=", "=<<", "=>>", "=!=", "==>", "===", "=:=", "::=", ":::", "|->", "|=>",
+    "||-", "||>", "||=", "***", "~~>",
+    # Two
+    "__", "//", "/>", "/=", "/*", "++", "+>", "..", ".=", "#_", "#?", "#(", "##", "#!",
+    "#=", "#:", "#[", "#{", "</", "<+", "<<", "<-", "<>", "<=", "<$", "<:", "<|", "<*",
+    "<~", "-<", "--", "->", "-|", "-~", ">-", ">>", ">=", ">:", "!!", "!=", "=>", "==",
+    "$>", ":<", ":>", ":=", "::", "]#", "[|", "{|", "|-", "|>", "|=", "|]", "|}", "||",
+    "*/", "*>", "~-", "~>", "~~", "^=",
 )
-# Listed by Ligaturizer but absent from the Fira Code revision it pins.
-MISSING_FIRA_LIGATURES = frozenset(("~=",))
+# fmt: on
+# JetBrains Mono ligatures that are deliberately left out, to avoid visual
+# ambiguity in common operators and punctuation (Ergonomic Mono's set).
+EXCLUDED_LIGATURES = frozenset(
+    ("&&", "~@", "\\/", ".?", "?:", "?=", "?.", "??", ";;", "/\\")
+)
+# Ligatures fitted to the height of a character's glyph. JetBrains Mono's `|`
+# stands 0.1 em higher than Roboto Mono's, so `||` is fitted to Roboto Mono's
+# own and `a || b` matches `a | b`. The bars are vertical, so their width is
+# kept.
+FITTED_LIGATURES = {"||": "|"}
+# The empty glyph that takes the place of every character of a ligature but
+# the last, whose glyph draws the whole sequence back over those cells.
+LIGATURE_SPACER = "LIG"
 
 # Roboto Mono has no Box Drawing or Block Elements, so text using them falls
 # back to another font, whose cell rarely matches. JetBrains Mono supplies
 # both blocks. Its versions are identical in every style, so one file serves.
-JETBRAINS_FAMILY = "JetBrains Mono"
 BOX_DRAWING = range(0x2500, 0x2580)
 BLOCK_ELEMENTS = range(0x2580, 0x25A0)
 JETBRAINS_CHARACTERS = range(BOX_DRAWING.start, BLOCK_ELEMENTS.stop)
@@ -72,20 +107,18 @@ def upstream_font(roboto_dir, style):
     )
 
 
-def fira_font(ligaturizer_dir, style):
-    weight = FIRA_WEIGHTS[split_style(style)[0]]
-    return (
-        Path(ligaturizer_dir)
-        / "fonts"
-        / "fira"
-        / "distr"
-        / "otf"
-        / ("FiraCode-" + weight + ".otf")
-    )
+def jetbrains_font(jetbrains_dir, weight="Regular"):
+    return Path(jetbrains_dir) / "fonts" / "ttf" / ("JetBrainsMono-" + weight + ".ttf")
 
 
-def jetbrains_font(jetbrains_dir):
-    return Path(jetbrains_dir) / "fonts" / "ttf" / "JetBrainsMono-Regular.ttf"
+def ligature_font(jetbrains_dir, style):
+    """The JetBrains Mono style that supplies a style's ligatures."""
+    return jetbrains_font(jetbrains_dir, JETBRAINS_WEIGHTS[split_style(style)[0]])
+
+
+def ligature_glyph_name(names):
+    """Ligature glyph name from its characters' glyph names, as JetBrains Mono's."""
+    return "_".join(names) + ".liga"
 
 
 def box_glyph_name(code):
@@ -125,31 +158,3 @@ def style_names(style, family=FAMILY, postscript_family=POSTSCRIPT_FAMILY):
             }
         )
     return names
-
-
-def load_ligature_specs(ligaturizer_dir):
-    """Map ligature text (e.g. "->") to Ligaturizer's spec, minus exclusions.
-
-    Ligaturizer's ligatures.py and char_dict.py are plain data modules.
-    Append (not prepend) their directory: Ligaturizer also ships a stat.py
-    that would shadow the standard library module.
-    """
-    directory = str(Path(ligaturizer_dir).resolve())
-    if directory not in sys.path:
-        sys.path.append(directory)
-    from char_dict import char_dict
-    from ligatures import ligatures
-
-    specs = {
-        "".join(char_dict[name] for name in spec["chars"]): spec
-        for spec in ligatures
-        if spec["firacode_ligature_name"] is not None
-    }
-    stale = EXCLUDED_LIGATURES - specs.keys()
-    if stale:
-        raise ValueError(
-            f"Ligaturizer no longer offers excluded ligatures: {sorted(stale)}"
-        )
-    return {
-        text: spec for text, spec in specs.items() if text not in EXCLUDED_LIGATURES
-    }

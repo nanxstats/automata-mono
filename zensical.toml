@@ -34,7 +34,7 @@ nav = [
         "reference/index.md",
         "reference/config.md",
         "reference/build_font.md",
-        "reference/fira_ligatures.md",
+        "reference/ligatures.md",
         "reference/box_drawing.md",
         "reference/finalize.md",
         "reference/validate.md",

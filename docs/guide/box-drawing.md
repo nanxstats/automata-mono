@@ -31,8 +31,8 @@ separators drift further out of line from left to right. Consolas, at about
 
 ## Why JetBrains Mono
 
-Fira Code, which already supplies the ligatures, and Geist Mono also cover both
-blocks. JetBrains Mono's glyphs fit Roboto Mono best:
+Fira Code and Geist Mono also cover both blocks. JetBrains Mono's glyphs fit
+Roboto Mono best:
 
 | Donor | Cell (em) | Shape vs Roboto Mono | Overshoot | Joins up to | Strokes |
 | --- | --- | --- | --- | --- | --- |
@@ -50,9 +50,6 @@ blocks. JetBrains Mono's glyphs fit Roboto Mono best:
   set looser than the font's own 1.319: Zensical sets code blocks at 1.5, and
   VS Code defaults to 1.5 on macOS. Geist Mono's lines stop at its line box,
   so they break into dashes there.
-- **Fira Code's age.** The Fira Code revision that Ligaturizer pins (v3.1)
-  differs from the latest (6.2) only in `╱` `╲` `╳`, which v5 redrew to run
-  corner to corner, so a newer Fira Code would not change the fit.
 
 ## Fitting
 

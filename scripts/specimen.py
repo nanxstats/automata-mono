@@ -18,7 +18,7 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw
 
-from config import WEIGHTS, output_name, upstream_font
+from config import JETBRAINS_FAMILY, LIGATURES, WEIGHTS, output_name, upstream_font
 
 WIDTH = 2048
 MARGIN_X = 96
@@ -403,7 +403,7 @@ def render_features(store):
     medium.draw(
         canvas, "Ligatures", MARGIN_X, lig_eyebrow_baseline, lig_eyebrow_size, INK
     )
-    lig_note = "126 Fira Code ligatures · calt"
+    lig_note = f"{len(LIGATURES)} {JETBRAINS_FAMILY} ligatures · calt"
     note_size = 26.0
     note_w = regular.measure(lig_note, note_size)
     regular.draw(
